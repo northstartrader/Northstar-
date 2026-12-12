@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Northstar</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="auth-body">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="brand"><span class="brand-mark">↗</span><span>northstar</span></div>
+      <h1 id="authTitle">Create your trading account</h1>
+      <div class="subtitle">Deposit funds, trade markets, and keep permanent trade records.</div>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" id="signupModeBtn" class="active">Create Account</button>
+      <button type="button" id="loginModeBtn">Sign In</button>
+    </div>
+
+    <form id="authForm" class="form-body" style="padding:0;">
+      <div class="form-group" id="nameGroup">
+        <label for="fullNameInput">Full Name</label>
+        <input id="fullNameInput" type="text" placeholder="Alex Morgan" required>
+      </div>
+      <div class="form-group">
+        <label for="emailInput">Email Address</label>
+        <input id="emailInput" type="email" placeholder="you@example.com" required>
+      </div>
+      <div class="form-group">
+        <label for="passwordInput">Password</label>
+        <input id="passwordInput" type="password" placeholder="••••••••" minlength="4" required>
+      </div>
+      <button type="submit" id="submitAuthBtn" class="btn-primary" style="width:100%;margin-top:6px;">Create Account</button>
+      <div id="authMsg" class="message"></div>
+    </form>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if (Northstar.state.email) {
+      window.location.href = "dashboard.html";
+    }
+
+    let mode = "signup";
+
+    document.getElementById("signupModeBtn").addEventListener("click", () => {
+      mode = "signup";
+      document.getElementById("signupModeBtn").classList.add("active");
+      document.getElementById("loginModeBtn").classList.remove("active");
+      document.getElementById("nameGroup").style.display = "block";
+      document.getElementById("fullNameInput").required = true;
+      document.getElementById("authTitle").textContent = "Create your trading account";
+      document.getElementById("submitAuthBtn").textContent = "Create Account";
+      document.getElementById("authMsg").textContent = "";
+    });
+
+    document.getElementById("loginModeBtn").addEventListener("click", () => {
+      mode = "login";
+      document.getElementById("loginModeBtn").classList.add("active");
+      document.getElementById("signupModeBtn").classList.remove("active");
+      document.getElementById("nameGroup").style.display = "none";
+      document.getElementById("fullNameInput").required = false;
+      document.getElementById("authTitle").textContent = "Sign in to your account";
+      document.getElementById("submitAuthBtn").textContent = "Sign In";
+      document.getElementById("authMsg").textContent = "";
+    });
+
+    document.getElementById("authForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const fullName = document.getElementById("fullNameInput").value;
+      const email = document.getElementById("emailInput").value;
+      const password = document.getElementById("passwordInput").value;
+      const msg = document.getElementById("authMsg");
+
+      const res = mode === "signup"
+        ? Northstar.registerAccount(fullName, email, password)
+        : Northstar.loginAccount(email, password);
+
+      if (!res.ok) {
+        msg.textContent = res.msg;
+        msg.className = "message negative";
+        return;
+      }
+      window.location.href = "dashboard.html";
+    });
+  </script>
+</body>
+</html>
