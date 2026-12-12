@@ -39,52 +39,57 @@
 
   <script src="app.js"></script>
   <script>
-    if (Northstar.state.email) {
-      window.location.href = "dashboard.html";
-    }
+    (async () => {
+      await Northstar.initEntryDelay(10);
 
-    let mode = "signup";
-
-    document.getElementById("signupModeBtn").addEventListener("click", () => {
-      mode = "signup";
-      document.getElementById("signupModeBtn").classList.add("active");
-      document.getElementById("loginModeBtn").classList.remove("active");
-      document.getElementById("nameGroup").style.display = "block";
-      document.getElementById("fullNameInput").required = true;
-      document.getElementById("authTitle").textContent = "Create your trading account";
-      document.getElementById("submitAuthBtn").textContent = "Create Account";
-      document.getElementById("authMsg").textContent = "";
-    });
-
-    document.getElementById("loginModeBtn").addEventListener("click", () => {
-      mode = "login";
-      document.getElementById("loginModeBtn").classList.add("active");
-      document.getElementById("signupModeBtn").classList.remove("active");
-      document.getElementById("nameGroup").style.display = "none";
-      document.getElementById("fullNameInput").required = false;
-      document.getElementById("authTitle").textContent = "Sign in to your account";
-      document.getElementById("submitAuthBtn").textContent = "Sign In";
-      document.getElementById("authMsg").textContent = "";
-    });
-
-    document.getElementById("authForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const fullName = document.getElementById("fullNameInput").value;
-      const email = document.getElementById("emailInput").value;
-      const password = document.getElementById("passwordInput").value;
-      const msg = document.getElementById("authMsg");
-
-      const res = mode === "signup"
-        ? Northstar.registerAccount(fullName, email, password)
-        : Northstar.loginAccount(email, password);
-
-      if (!res.ok) {
-        msg.textContent = res.msg;
-        msg.className = "message negative";
+      if (Northstar.state.email) {
+        window.location.href = "dashboard.html";
         return;
       }
-      window.location.href = "dashboard.html";
-    });
+
+      let mode = "signup";
+
+      document.getElementById("signupModeBtn").addEventListener("click", () => {
+        mode = "signup";
+        document.getElementById("signupModeBtn").classList.add("active");
+        document.getElementById("loginModeBtn").classList.remove("active");
+        document.getElementById("nameGroup").style.display = "block";
+        document.getElementById("fullNameInput").required = true;
+        document.getElementById("authTitle").textContent = "Create your trading account";
+        document.getElementById("submitAuthBtn").textContent = "Create Account";
+        document.getElementById("authMsg").textContent = "";
+      });
+
+      document.getElementById("loginModeBtn").addEventListener("click", () => {
+        mode = "login";
+        document.getElementById("loginModeBtn").classList.add("active");
+        document.getElementById("signupModeBtn").classList.remove("active");
+        document.getElementById("nameGroup").style.display = "none";
+        document.getElementById("fullNameInput").required = false;
+        document.getElementById("authTitle").textContent = "Sign in to your account";
+        document.getElementById("submitAuthBtn").textContent = "Sign In";
+        document.getElementById("authMsg").textContent = "";
+      });
+
+      document.getElementById("authForm").addEventListener("submit", e => {
+        e.preventDefault();
+        const fullName = document.getElementById("fullNameInput").value;
+        const email = document.getElementById("emailInput").value;
+        const password = document.getElementById("passwordInput").value;
+        const msg = document.getElementById("authMsg");
+
+        const res = mode === "signup"
+          ? Northstar.registerAccount(fullName, email, password)
+          : Northstar.loginAccount(email, password);
+
+        if (!res.ok) {
+          msg.textContent = res.msg;
+          msg.className = "message negative";
+          return;
+        }
+        window.location.href = "dashboard.html";
+      });
+    })();
   </script>
 </body>
 </html>
