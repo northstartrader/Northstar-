@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings — Northstar</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar"></aside>
+    <main>
+      <header id="topbar" class="topbar"></header>
+      <div class="two-col">
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Trader Profile</div></div>
+          <div class="form-body">
+            <div class="form-group">
+              <label for="displayNameInput">Full Name</label>
+              <input id="displayNameInput" type="text">
+            </div>
+            <div class="form-group">
+              <label for="emailReadOnly">Registered Email</label>
+              <input id="emailReadOnly" type="email" disabled>
+            </div>
+            <button id="saveBtn" class="btn-primary">Update Profile</button>
+            <div id="saveMsg" class="message" style="text-align:left;margin-top:0;"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Account Backup &amp; Restore</div></div>
+          <div class="form-body">
+            <p class="subtitle" style="margin:0;line-height:1.6;">
+              Download a backup file of your balance, open holdings, deposits, withdrawals, and permanent trade history—or restore it on another device.
+            </p>
+            <button id="backupBtn" class="btn-outline" style="justify-content:center;">Download Account Backup (.json)</button>
+            <div class="form-group" style="margin-top:6px;">
+              <label for="restoreFile">Restore from Backup File</label>
+              <input id="restoreFile" type="file" accept=".json">
+            </div>
+            <div id="backupMsg" class="message" style="text-align:left;margin-top:0;"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if (!Northstar.initSession()) throw new Error("Redirecting");
+    Northstar.renderShell("settings", "Account Settings", "Manage your profile and back up your account records.");
+
+    document.getElementById("displayNameInput").value = Northstar.state.account.fullName;
+    document.getElementById("emailReadOnly").value = Northstar.state.account.email;
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      const name = document.getElementById("displayNameInput").value.trim();
+      const msg = document.getElementById("saveMsg");
+      if (!name) return;
+      Northstar.state.account.fullName = name;
+      Northstar.persistCurrentAccount();
+      Northstar.renderShell("settings", "Account Settings", "Manage your profile and back up your account records.");
+      msg.textContent = "Profile updated.";
+      msg.className = "message positive";
+    });
+
+    document.getElementById("backupBtn").addEventListener("click", () => {
+      Northstar.exportAccountBackup();
+    });
+
+    document.getElementById("restoreFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const res = Northstar.importAccountBackup(reader.result);
+        const msg = document.getElementById("backupMsg");
+        msg.textContent = res.msg;
+        msg.className = `message ${res.ok ? "positive" : "negative"}`;
+      };
+      reader.readAsText(file);
+    });
+  </script>
+</body>
+</html>
