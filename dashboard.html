@@ -5,6 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Overview — Northstar</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .chart-stage { position: relative; }
+    .chart-crosshair { stroke: #8b7cff; stroke-width: 1; stroke-dasharray: 4 4; opacity: 0; pointer-events: none; }
+    .chart-dot { fill: #8b7cff; stroke: #0b0e14; stroke-width: 2; opacity: 0; pointer-events: none; }
+    .chart-tooltip {
+      position: absolute;
+      top: 10px;
+      right: 14px;
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: rgba(14, 19, 27, 0.94);
+      color: var(--text);
+      font-size: 11px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease;
+    }
+    .chart-tooltip strong { color: var(--green); }
+  </style>
 </head>
 <body>
   <div class="app">
@@ -37,7 +57,7 @@
                 <span id="selectedIcon" class="coin">N</span>
                 <div>
                   <div class="selected-title" id="selectedName">NVIDIA</div>
-                  <div class="subtitle" id="selectedSymbol">NVDA · Stock</div>
+                  <div class="subtitle" id="selectedSymbol">NVDA · Stock · Live Feed</div>
                 </div>
               </div>
               <div class="range-tabs">
@@ -50,19 +70,24 @@
             <div class="chart-wrap">
               <div class="selected-price" id="selectedPrice">$875.28</div>
               <div class="subtitle" id="selectedChange">+2.41% today</div>
-              <svg viewBox="0 0 720 205" preserveAspectRatio="none">
-                <defs>
-                  <linearGradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stop-color="#8b7cff" stop-opacity=".28"/>
-                    <stop offset="100%" stop-color="#8b7cff" stop-opacity="0"/>
-                  </linearGradient>
-                </defs>
-                <line class="chart-grid" x1="0" y1="35" x2="720" y2="35"/>
-                <line class="chart-grid" x1="0" y1="85" x2="720" y2="85"/>
-                <line class="chart-grid" x1="0" y1="135" x2="720" y2="135"/>
-                <path id="chartArea" class="chart-area"></path>
-                <path id="chartLine" class="chart-line"></path>
-              </svg>
+              <div class="chart-stage" id="chartStage">
+                <div class="chart-tooltip" id="chartTooltip"></div>
+                <svg id="liveChartSvg" viewBox="0 0 720 205" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="chartGradient" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stop-color="#8b7cff" stop-opacity=".32"/>
+                      <stop offset="100%" stop-color="#8b7cff" stop-opacity="0"/>
+                    </linearGradient>
+                  </defs>
+                  <line class="chart-grid" x1="0" y1="35" x2="720" y2="35"/>
+                  <line class="chart-grid" x1="0" y1="85" x2="720" y2="85"/>
+                  <line class="chart-grid" x1="0" y1="135" x2="720" y2="135"/>
+                  <path id="chartArea" class="chart-area"></path>
+                  <path id="chartLine" class="chart-line"></path>
+                  <line id="chartCrosshair" class="chart-crosshair" x1="0" y1="0" x2="0" y2="205"></line>
+                  <circle id="chartDot" class="chart-dot" r="4.5" cx="0" cy="0"></circle>
+                </svg>
+              </div>
               <div class="chart-labels" id="chartLabels"></div>
             </div>
           </div>
@@ -105,7 +130,7 @@
   <script src="app.js"></script>
   <script>
     if (!Northstar.initSession()) throw new Error("Redirecting");
-    Northstar.renderShell("dashboard", null, "Manage your balance, execute orders, and track permanent history.");
+    Northstar.renderShell("dashboard", null, "Live chart, portfolio valuation, and permanent trade execution.");
 
     const params = new URLSearchParams(window.location.search);
     const reqSym = params.get("symbol");
@@ -113,13 +138,7 @@
     let activeMarket = "All";
     let activeRange = "1W";
     let side = "buy";
-
-    const rangeAxisLabels = {
-      "1D": ["09:30", "11:00", "12:30", "14:00", "15:30", "Now"],
-      "1W": ["Mon", "Tue", "Wed", "Thu", "Fri", "Today"],
-      "1M": ["Wk 1", "Wk 2", "Wk 3", "Wk 4", "Today"],
-      "1Y": ["Q1", "Q2", "Q3", "Q4", "Today"]
-    };
+    let plottedCoords = [];
 
     function renderAssets() {
       const query = document.getElementById("search").value.trim().toLowerCase();
@@ -144,10 +163,12 @@
         : '<div class="empty">No matching assets found.</div>';
 
       document.querySelectorAll(".asset-row").forEach(row => {
-        row.addEventListener("click", () => {
+        row.addEventListener("click", async () => {
           selected = Northstar.state.assets.find(a => a.symbol === row.dataset.symbol);
           updateSelected();
           renderAssets();
+          await Northstar.loadAssetChart(selected, activeRange);
+          drawChart();
         });
       });
     }
@@ -156,7 +177,7 @@
       document.getElementById("selectedIcon").textContent = selected.icon;
       document.getElementById("selectedIcon").style.background = selected.color;
       document.getElementById("selectedName").textContent = selected.name;
-      document.getElementById("selectedSymbol").textContent = `${selected.symbol} · ${Northstar.marketSingular[selected.market]}`;
+      document.getElementById("selectedSymbol").textContent = `${selected.symbol} · ${Northstar.marketSingular[selected.market]} · Live Feed`;
       document.getElementById("selectedPrice").textContent = Northstar.formatPrice(selected);
 
       const change = document.getElementById("selectedChange");
@@ -183,18 +204,57 @@
     }
 
     function drawChart() {
-      const series = selected.series;
-      const min = Math.min(...series);
-      const max = Math.max(...series);
+      const series = selected.series || [];
+      if (!series.length) return;
+      const prices = series.map(pt => pt.price);
+      const min = Math.min(...prices);
+      const max = Math.max(...prices);
       const span = max - min || 1;
-      const points = series.map((v, i) => [i * (720 / (series.length - 1)), 175 - ((v - min) / span) * 145]);
-      const line = points.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
 
+      plottedCoords = series.map((pt, i) => {
+        const x = series.length === 1 ? 360 : i * (720 / (series.length - 1));
+        const y = 175 - ((pt.price - min) / span) * 145;
+        return { x, y, price: pt.price, label: pt.label };
+      });
+
+      const line = plottedCoords.map((p, i) => `${i ? "L" : "M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
       document.getElementById("chartLine").setAttribute("d", line);
       document.getElementById("chartArea").setAttribute("d", `${line} L720,205 L0,205 Z`);
-      document.getElementById("chartLabels").innerHTML =
-        (rangeAxisLabels[activeRange] || rangeAxisLabels["1W"]).map(l => `<span>${l}</span>`).join("");
+
+      const pickIndices = [0, Math.floor(series.length * 0.25), Math.floor(series.length * 0.5), Math.floor(series.length * 0.75), series.length - 1];
+      const uniqueLabels = [...new Set(pickIndices.map(idx => series[idx]?.label).filter(Boolean))];
+      document.getElementById("chartLabels").innerHTML = uniqueLabels.map(l => `<span>${l}</span>`).join("");
     }
+
+    const svgEl = document.getElementById("liveChartSvg");
+    const crosshairEl = document.getElementById("chartCrosshair");
+    const dotEl = document.getElementById("chartDot");
+    const tooltipEl = document.getElementById("chartTooltip");
+
+    svgEl.addEventListener("mousemove", e => {
+      if (!plottedCoords.length) return;
+      const rect = svgEl.getBoundingClientRect();
+      const relX = ((e.clientX - rect.left) / rect.width) * 720;
+      const idx = Math.max(0, Math.min(plottedCoords.length - 1, Math.round((relX / 720) * (plottedCoords.length - 1))));
+      const pt = plottedCoords[idx];
+
+      crosshairEl.setAttribute("x1", pt.x.toFixed(1));
+      crosshairEl.setAttribute("x2", pt.x.toFixed(1));
+      crosshairEl.style.opacity = "1";
+
+      dotEl.setAttribute("cx", pt.x.toFixed(1));
+      dotEl.setAttribute("cy", pt.y.toFixed(1));
+      dotEl.style.opacity = "1";
+
+      tooltipEl.innerHTML = `<div>${pt.label}</div><strong>${Northstar.formatPriceValue(pt.price, selected.market)}</strong>`;
+      tooltipEl.style.opacity = "1";
+    });
+
+    svgEl.addEventListener("mouseleave", () => {
+      crosshairEl.style.opacity = "0";
+      dotEl.style.opacity = "0";
+      tooltipEl.style.opacity = "0";
+    });
 
     function renderHistory() {
       const list = Northstar.state.account.trades;
@@ -223,11 +283,11 @@
     });
 
     document.querySelectorAll(".range").forEach(btn => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         document.querySelectorAll(".range").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         activeRange = btn.dataset.range;
-        selected.series = Northstar.generateSeries(selected.price, 48);
+        await Northstar.loadAssetChart(selected, activeRange);
         drawChart();
       });
     });
@@ -277,6 +337,7 @@
 
     Northstar.onUpdate(refreshAll);
     refreshAll();
+    Northstar.loadAssetChart(selected, activeRange).then(drawChart);
   </script>
 </body>
 </html>
