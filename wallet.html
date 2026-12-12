@@ -50,6 +50,11 @@
       font-size: 13px;
       line-height: 1.55;
     }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
   </style>
 </head>
 <body>
@@ -169,7 +174,12 @@
       <div class="modal-icon">!</div>
       <h2 id="serverModalTitle" class="modal-title">Connection Issue</h2>
       <p class="modal-text">Dear Trader, there is an issue connecting with the server. Please contact our customer service.</p>
-      <button type="button" id="closeServerModal" class="btn-primary" style="width:100%;">OK</button>
+      <div class="modal-actions">
+        <a href="mailto:northstartrade12@gmail.com?subject=Northstar%20Customer%20Service%20-%20Wallet%20Connection%20Issue" class="btn-primary" style="flex:1;text-align:center;">
+          Customer Service
+        </a>
+        <button type="button" id="closeServerModal" class="btn-outline" style="padding:11px 16px;">Close</button>
+      </div>
     </div>
   </div>
 
