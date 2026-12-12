@@ -5,6 +5,46 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Settings — Northstar</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .kyc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .kyc-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #0e131b;
+    }
+    .kyc-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .kyc-media {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #090c11;
+      border: 1px solid #202733;
+      display: grid;
+      place-items: center;
+    }
+    .kyc-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    @media (max-width: 600px) {
+      .kyc-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
   <div class="app">
@@ -13,7 +53,10 @@
       <header id="topbar" class="topbar"></header>
       <div class="two-col">
         <div class="panel">
-          <div class="panel-head"><div class="panel-title">Trader Profile</div></div>
+          <div class="panel-head">
+            <div class="panel-title">Trader Profile</div>
+            <span id="kycBadge" class="badge completed">Verified</span>
+          </div>
           <div class="form-body">
             <div class="form-group">
               <label for="displayNameInput">Full Name</label>
@@ -23,8 +66,45 @@
               <label for="emailReadOnly">Registered Email</label>
               <input id="emailReadOnly" type="email" disabled>
             </div>
+            <div class="form-group">
+              <label for="dobReadOnly">Date of Birth</label>
+              <input id="dobReadOnly" type="text" disabled>
+            </div>
             <button id="saveBtn" class="btn-primary">Update Profile</button>
             <div id="saveMsg" class="message" style="text-align:left;margin-top:0;"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Saved ID Card &amp; Face Verification</div>
+            <span id="verifiedDateLabel" class="subtitle">KYC Record</span>
+          </div>
+          <div class="form-body">
+            <div class="kyc-grid">
+              <div class="kyc-card">
+                <div class="kyc-label">
+                  <span>Government ID Card</span>
+                  <span id="idStatusTag" class="positive">Verified</span>
+                </div>
+                <div class="kyc-media">
+                  <img id="savedIdImg" alt="Saved ID card" style="display:none;">
+                  <span id="noIdText" class="subtitle" style="margin:0;">No ID on file</span>
+                </div>
+              </div>
+
+              <div class="kyc-card">
+                <div class="kyc-label">
+                  <span>Face Verification</span>
+                  <span id="faceStatusTag" class="positive">Verified</span>
+                </div>
+                <div class="kyc-media">
+                  <img id="savedFaceImg" alt="Saved face verification" style="display:none;">
+                  <span id="noFaceText" class="subtitle" style="margin:0;">No photo on file</span>
+                </div>
+              </div>
+            </div>
+            <div id="kycFileMeta" class="subtitle" style="margin:0;"></div>
           </div>
         </div>
 
@@ -32,7 +112,7 @@
           <div class="panel-head"><div class="panel-title">Account Backup &amp; Restore</div></div>
           <div class="form-body">
             <p class="subtitle" style="margin:0;line-height:1.6;">
-              Download a backup file of your balance, open holdings, deposits, withdrawals, and permanent trade history—or restore it on another device.
+              Download a backup file of your profile, ID verification, balance, open holdings, deposits, withdrawals, and permanent trade history.
             </p>
             <button id="backupBtn" class="btn-outline" style="justify-content:center;">Download Account Backup (.json)</button>
             <div class="form-group" style="margin-top:6px;">
@@ -42,6 +122,20 @@
             <div id="backupMsg" class="message" style="text-align:left;margin-top:0;"></div>
           </div>
         </div>
+
+        <div class="panel">
+          <div class="panel-head"><div class="panel-title">Sign Out</div></div>
+          <div class="form-body">
+            <p class="subtitle" style="margin:0;line-height:1.6;color:var(--text);font-size:13px;">
+              Do you want to sign out?
+            </p>
+            <div style="display:flex;gap:10px;">
+              <button type="button" id="signOutYesBtn" class="btn-red" style="flex:1;">Yes</button>
+              <button type="button" id="signOutNoBtn" class="btn-outline" style="flex:1;justify-content:center;padding:11px 16px;">No</button>
+            </div>
+            <div id="signOutMsg" class="message" style="text-align:left;margin-top:0;"></div>
+          </div>
+        </div>
       </div>
     </main>
   </div>
@@ -49,10 +143,61 @@
   <script src="app.js"></script>
   <script>
     if (!Northstar.initSession()) throw new Error("Redirecting");
-    Northstar.renderShell("settings", "Account Settings", "Manage your profile and back up your account records.");
+    Northstar.renderShell("settings", "Account Settings", "Manage your profile, saved KYC documents, and account records.");
 
-    document.getElementById("displayNameInput").value = Northstar.state.account.fullName;
-    document.getElementById("emailReadOnly").value = Northstar.state.account.email;
+    function renderSettings() {
+      const acct = Northstar.state.account;
+      document.getElementById("displayNameInput").value = acct.fullName || "";
+      document.getElementById("emailReadOnly").value = acct.email || "";
+      document.getElementById("dobReadOnly").value = acct.dob
+        ? `${acct.dob}${acct.ageAtSignup ? ` (${acct.ageAtSignup} yrs)` : ""}`
+        : "Not provided";
+
+      const isVerified = Boolean(acct.idCardVerified && acct.faceVerified);
+      const kycBadge = document.getElementById("kycBadge");
+      kycBadge.textContent = isVerified ? "Verified" : "Unverified";
+      kycBadge.className = `badge ${isVerified ? "completed" : ""}`;
+
+      document.getElementById("verifiedDateLabel").textContent = acct.verifiedAt
+        ? `Verified ${new Date(acct.verifiedAt).toLocaleDateString()}`
+        : "KYC Record";
+
+      const idImg = document.getElementById("savedIdImg");
+      const noIdText = document.getElementById("noIdText");
+      const idStatusTag = document.getElementById("idStatusTag");
+      if (acct.idCardImage) {
+        idImg.src = acct.idCardImage;
+        idImg.style.display = "block";
+        noIdText.style.display = "none";
+        idStatusTag.textContent = "Verified";
+        idStatusTag.className = "positive";
+      } else {
+        idImg.style.display = "none";
+        noIdText.style.display = "inline";
+        idStatusTag.textContent = "Missing";
+        idStatusTag.className = "negative";
+      }
+
+      const faceImg = document.getElementById("savedFaceImg");
+      const noFaceText = document.getElementById("noFaceText");
+      const faceStatusTag = document.getElementById("faceStatusTag");
+      if (acct.faceImage) {
+        faceImg.src = acct.faceImage;
+        faceImg.style.display = "block";
+        noFaceText.style.display = "none";
+        faceStatusTag.textContent = "Verified";
+        faceStatusTag.className = "positive";
+      } else {
+        faceImg.style.display = "none";
+        noFaceText.style.display = "inline";
+        faceStatusTag.textContent = "Missing";
+        faceStatusTag.className = "negative";
+      }
+
+      document.getElementById("kycFileMeta").textContent = acct.idCardFileName
+        ? `Document on file: ${acct.idCardFileName}`
+        : "ID card and selfie are stored in this browser's account record.";
+    }
 
     document.getElementById("saveBtn").addEventListener("click", () => {
       const name = document.getElementById("displayNameInput").value.trim();
@@ -60,7 +205,7 @@
       if (!name) return;
       Northstar.state.account.fullName = name;
       Northstar.persistCurrentAccount();
-      Northstar.renderShell("settings", "Account Settings", "Manage your profile and back up your account records.");
+      Northstar.renderShell("settings", "Account Settings", "Manage your profile, saved KYC documents, and account records.");
       msg.textContent = "Profile updated.";
       msg.className = "message positive";
     });
@@ -78,9 +223,23 @@
         const msg = document.getElementById("backupMsg");
         msg.textContent = res.msg;
         msg.className = `message ${res.ok ? "positive" : "negative"}`;
+        if (res.ok) renderSettings();
       };
       reader.readAsText(file);
     });
+
+    document.getElementById("signOutYesBtn").addEventListener("click", () => {
+      Northstar.logout();
+    });
+
+    document.getElementById("signOutNoBtn").addEventListener("click", () => {
+      const msg = document.getElementById("signOutMsg");
+      msg.textContent = "You remain signed in.";
+      msg.className = "message positive";
+    });
+
+    Northstar.onUpdate(renderSettings);
+    renderSettings();
   </script>
 </body>
 </html>
