@@ -6,6 +6,20 @@
   <title>Sign In — Northstar</title>
   <link rel="stylesheet" href="styles.css">
   <style>
+    .hero-logo-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .hero-logo-img {
+      width: 92px;
+      height: 92px;
+      border-radius: 20px;
+      object-fit: cover;
+      border: 1px solid rgba(139, 124, 255, 0.35);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      display: block;
+    }
     .pw-wrap {
       position: relative;
       display: flex;
@@ -97,7 +111,7 @@
       place-items: center;
     }
     .face-circle-frame.spinning {
-      animation: faceCircleTurn 2.4s linear infinite;
+      animation: faceCircleTurn 2.2s linear infinite;
     }
     @keyframes faceCircleTurn {
       from { transform: rotate(0deg); }
@@ -136,6 +150,10 @@
 </head>
 <body class="auth-body">
   <div class="auth-card">
+    <div class="hero-logo-wrap">
+      <img src="northstar-logo.png" alt="NorthStar Traders" class="hero-logo-img">
+    </div>
+
     <div class="auth-header">
       <div class="brand"><span class="brand-mark">↗</span><span>northstar</span></div>
       <h1 id="authTitle">Create your trading account</h1>
@@ -192,29 +210,39 @@
       <div id="authMsg" class="message"></div>
     </form>
 
-    <!-- STEP 2: ID CARD & SEPARATE ROTATING FACE VERIFICATION -->
-    <form id="verifyStepForm" class="form-body" style="padding:0;display:none;">
+    <!-- STEP 2A: ID CARD UPLOAD (SHOWN FIRST AFTER CREATE ACCOUNT) -->
+    <div id="idStepBox" class="form-body" style="padding:0;display:none;">
       <div style="text-align:center;">
-        <span class="step-pill">Step 2 of 2 · ID &amp; Face Verification</span>
+        <span class="step-pill">Step 2 of 3 · ID Card Upload</span>
       </div>
 
       <div class="form-group">
         <div class="verify-box">
-          <div class="verify-title">Government ID Card</div>
-          <div class="verify-help">Upload a clear photo of your National ID, Passport, or Driver's License.</div>
-          <input id="idCardInput" type="file" accept="image/*" required>
+          <div class="verify-title">Upload Your ID Card</div>
+          <div class="verify-help">Select a clear photo of your ID card. Once uploaded, face verification will open next.</div>
+          <input id="idCardInput" type="file" accept="image/*">
           <div class="id-frame">
             <img id="idPreview" alt="ID card preview" style="display:none;">
-            <span id="idPlaceholder" class="subtitle" style="margin:0;">No ID card uploaded yet</span>
+            <span id="idPlaceholder" class="subtitle" style="margin:0;">No ID card selected yet</span>
           </div>
           <div id="idStatus" class="cam-status" style="text-align:left;">Status: Waiting for ID card</div>
         </div>
       </div>
 
+      <button type="button" id="backToDetailsBtn" class="btn-outline" style="width:100%;justify-content:center;">← Back to Account Details</button>
+      <div id="idStepMsg" class="message"></div>
+    </div>
+
+    <!-- STEP 2B: 10-SECOND FACE VERIFICATION (SHOWN AFTER ID CARD UPLOAD) -->
+    <form id="faceStepForm" class="form-body" style="padding:0;display:none;">
+      <div style="text-align:center;">
+        <span class="step-pill">Step 3 of 3 · Face Verification (10s)</span>
+      </div>
+
       <div class="form-group">
         <div class="verify-box">
           <div class="verify-title" style="text-align:center;">Face Verification</div>
-          <div class="verify-help" style="text-align:center;">Start camera, capture your face, and let the circle turn around before verifying.</div>
+          <div class="verify-help" style="text-align:center;">Start camera and capture your face—it will turn in a circle for 10 seconds to verify.</div>
           <div class="face-circle-wrap">
             <div id="faceCircleFrame" class="face-circle-frame">
               <video id="faceVideo" autoplay playsinline muted style="display:none;"></video>
@@ -225,15 +253,15 @@
           <canvas id="faceCanvas" style="display:none;"></canvas>
           <div class="cam-actions">
             <button type="button" id="startCamBtn" class="btn-outline">Start Camera</button>
-            <button type="button" id="captureFaceBtn" class="btn-outline" disabled>Capture &amp; Spin Verify</button>
+            <button type="button" id="captureFaceBtn" class="btn-outline" disabled>Capture &amp; Verify (10s)</button>
             <button type="button" id="retakeFaceBtn" class="btn-outline" style="display:none;">Retake</button>
           </div>
           <div id="faceStatus" class="cam-status">Status: Not verified</div>
         </div>
       </div>
 
-      <button type="submit" id="completeVerifyBtn" class="btn-green" style="width:100%;">Complete Verification &amp; Create Account</button>
-      <button type="button" id="backToDetailsBtn" class="btn-outline" style="width:100%;justify-content:center;">← Back to Account Details</button>
+      <button type="submit" id="completeVerifyBtn" class="btn-green" style="width:100%;" disabled>Finish &amp; Open Account</button>
+      <button type="button" id="backToIdBtn" class="btn-outline" style="width:100%;justify-content:center;">← Change ID Card</button>
       <div id="verifyMsg" class="message"></div>
     </form>
   </div>
@@ -253,13 +281,15 @@
       let cameraStream = null;
       let faceVerified = false;
       let isSpinVerifying = false;
+      let spinTimerId = null;
       let capturedFaceData = null;
       let idCardData = null;
       let idCardFileName = "";
 
       const authTabs = document.getElementById("authTabs");
       const authForm = document.getElementById("authForm");
-      const verifyStepForm = document.getElementById("verifyStepForm");
+      const idStepBox = document.getElementById("idStepBox");
+      const faceStepForm = document.getElementById("faceStepForm");
       const signupModeBtn = document.getElementById("signupModeBtn");
       const loginModeBtn = document.getElementById("loginModeBtn");
       const nameGroup = document.getElementById("nameGroup");
@@ -273,8 +303,11 @@
       const authSubtitle = document.getElementById("authSubtitle");
       const submitAuthBtn = document.getElementById("submitAuthBtn");
       const authMsg = document.getElementById("authMsg");
+      const idStepMsg = document.getElementById("idStepMsg");
       const verifyMsg = document.getElementById("verifyMsg");
+      const completeVerifyBtn = document.getElementById("completeVerifyBtn");
 
+      // Password Eye Toggle
       const togglePwBtn = document.getElementById("togglePwBtn");
       const eyeOpenIcon = document.getElementById("eyeOpenIcon");
       const eyeClosedIcon = document.getElementById("eyeClosedIcon");
@@ -342,39 +375,6 @@
         });
       }
 
-      const idCardInput = document.getElementById("idCardInput");
-      const idPreview = document.getElementById("idPreview");
-      const idPlaceholder = document.getElementById("idPlaceholder");
-      const idStatus = document.getElementById("idStatus");
-
-      idCardInput.addEventListener("change", async e => {
-        const file = e.target.files[0];
-        if (!file) {
-          idCardData = null;
-          idCardFileName = "";
-          idPreview.style.display = "none";
-          idPlaceholder.style.display = "inline";
-          idStatus.textContent = "Status: Waiting for ID card";
-          idStatus.className = "cam-status";
-          idStatus.style.textAlign = "left";
-          return;
-        }
-        try {
-          idCardFileName = file.name;
-          idCardData = await compressImageFile(file);
-          idPreview.src = idCardData;
-          idPreview.style.display = "block";
-          idPlaceholder.style.display = "none";
-          idStatus.textContent = `Status: ID card attached (${file.name})`;
-          idStatus.className = "cam-status positive";
-          idStatus.style.textAlign = "left";
-        } catch (_) {
-          idStatus.textContent = "Status: Could not read image file.";
-          idStatus.className = "cam-status negative";
-          idStatus.style.textAlign = "left";
-        }
-      });
-
       const faceCircleFrame = document.getElementById("faceCircleFrame");
       const videoEl = document.getElementById("faceVideo");
       const previewEl = document.getElementById("facePreview");
@@ -394,11 +394,20 @@
         captureFaceBtn.disabled = true;
       }
 
+      function clearSpinTimer() {
+        if (spinTimerId) {
+          clearInterval(spinTimerId);
+          spinTimerId = null;
+        }
+      }
+
       function resetFaceVerification() {
+        clearSpinTimer();
         stopCamera();
         faceVerified = false;
         isSpinVerifying = false;
         capturedFaceData = null;
+        completeVerifyBtn.disabled = true;
         faceCircleFrame.classList.remove("spinning");
         previewEl.style.display = "none";
         previewEl.removeAttribute("src");
@@ -409,6 +418,52 @@
         faceStatus.textContent = "Status: Not verified";
         faceStatus.className = "cam-status";
       }
+
+      function openFaceVerificationStep() {
+        idStepBox.style.display = "none";
+        faceStepForm.style.display = "flex";
+        authTitle.textContent = "Face verification";
+        authSubtitle.textContent = "Complete the 10-second circular face scan to finish.";
+        resetFaceVerification();
+      }
+
+      // Step 2A: ID Card Upload -> Moves to Face Verification
+      const idCardInput = document.getElementById("idCardInput");
+      const idPreview = document.getElementById("idPreview");
+      const idPlaceholder = document.getElementById("idPlaceholder");
+      const idStatus = document.getElementById("idStatus");
+
+      idCardInput.addEventListener("change", async e => {
+        const file = e.target.files[0];
+        idStepMsg.textContent = "";
+        if (!file) {
+          idCardData = null;
+          idCardFileName = "";
+          idPreview.style.display = "none";
+          idPlaceholder.style.display = "inline";
+          idStatus.textContent = "Status: Waiting for ID card";
+          idStatus.className = "cam-status";
+          idStatus.style.textAlign = "left";
+          return;
+        }
+        try {
+          idCardFileName = file.name;
+          idCardData = await compressImageFile(file);
+          idPreview.src = idCardData;
+          idPreview.style.display = "block";
+          idPlaceholder.style.display = "none";
+          idStatus.textContent = `Status: ID card uploaded (${file.name}). Moving to face verification...`;
+          idStatus.className = "cam-status positive";
+          idStatus.style.textAlign = "left";
+
+          setTimeout(() => {
+            if (idCardData) openFaceVerificationStep();
+          }, 450);
+        } catch (_) {
+          idStepMsg.textContent = "Could not read ID card image.";
+          idStepMsg.className = "message negative";
+        }
+      });
 
       startCamBtn.addEventListener("click", async () => {
         if (isSpinVerifying) return;
@@ -429,7 +484,7 @@
           videoEl.srcObject = cameraStream;
           videoEl.style.display = "block";
           captureFaceBtn.disabled = false;
-          faceStatus.textContent = "Status: Camera ready — press Capture & Spin Verify.";
+          faceStatus.textContent = "Status: Camera ready — press Capture & Verify (10s).";
           faceStatus.className = "cam-status";
         } catch (_) {
           camPlaceholder.style.display = "inline";
@@ -439,6 +494,7 @@
         }
       });
 
+      // 10-Second Circular Face Verification
       captureFaceBtn.addEventListener("click", () => {
         if (!cameraStream || !videoEl.videoWidth || !videoEl.videoHeight || isSpinVerifying) return;
         canvasEl.width = 360;
@@ -451,22 +507,32 @@
         previewEl.style.display = "block";
         stopCamera();
 
+        clearSpinTimer();
+        let secondsLeft = 10;
         isSpinVerifying = true;
         faceVerified = false;
+        completeVerifyBtn.disabled = true;
         startCamBtn.style.display = "none";
         captureFaceBtn.disabled = true;
         faceCircleFrame.classList.add("spinning");
-        faceStatus.textContent = "Status: Turning around to verify face...";
+        faceStatus.textContent = `Status: Turning in circle to verify face (${secondsLeft}s)...`;
         faceStatus.className = "cam-status";
 
-        setTimeout(() => {
-          faceCircleFrame.classList.remove("spinning");
-          isSpinVerifying = false;
-          faceVerified = true;
-          retakeFaceBtn.style.display = "inline-flex";
-          faceStatus.textContent = "Status: Face turn complete & verified.";
-          faceStatus.className = "cam-status positive";
-        }, 2400);
+        spinTimerId = setInterval(() => {
+          secondsLeft -= 1;
+          if (secondsLeft > 0) {
+            faceStatus.textContent = `Status: Turning in circle to verify face (${secondsLeft}s)...`;
+          } else {
+            clearSpinTimer();
+            faceCircleFrame.classList.remove("spinning");
+            isSpinVerifying = false;
+            faceVerified = true;
+            completeVerifyBtn.disabled = false;
+            retakeFaceBtn.style.display = "inline-flex";
+            faceStatus.textContent = "Status: 10s face verification complete.";
+            faceStatus.className = "cam-status positive";
+          }
+        }, 1000);
       });
 
       retakeFaceBtn.addEventListener("click", () => {
@@ -502,6 +568,7 @@
         fullNameInput.required = false;
         dobInput.required = false;
         passwordInput.minLength = 4;
+        clearSpinTimer();
         stopCamera();
         authTitle.textContent = "Sign in to your account";
         authSubtitle.textContent = "Access your trading balance and permanent ledger.";
@@ -509,6 +576,7 @@
         authMsg.textContent = "";
       });
 
+      // Step 1 Submit -> Moves to ID Card Step
       authForm.addEventListener("submit", e => {
         e.preventDefault();
         const fullName = fullNameInput.value.trim();
@@ -554,33 +622,43 @@
         authMsg.textContent = "";
         authForm.style.display = "none";
         authTabs.style.display = "none";
-        verifyStepForm.style.display = "flex";
-        authTitle.textContent = "Verify your identity";
-        authSubtitle.textContent = "Upload your ID card and complete face verification to finish.";
+        faceStepForm.style.display = "none";
+        idStepBox.style.display = "flex";
+        authTitle.textContent = "Upload your ID card";
+        authSubtitle.textContent = "Upload your ID card first, then complete face verification.";
       });
 
       document.getElementById("backToDetailsBtn").addEventListener("click", () => {
-        if (isSpinVerifying) return;
-        stopCamera();
-        verifyMsg.textContent = "";
-        verifyStepForm.style.display = "none";
+        idStepMsg.textContent = "";
+        idStepBox.style.display = "none";
         authForm.style.display = "flex";
         authTabs.style.display = "grid";
         authTitle.textContent = "Create your trading account";
         authSubtitle.textContent = "Enter your details to begin account registration.";
       });
 
-      verifyStepForm.addEventListener("submit", e => {
+      document.getElementById("backToIdBtn").addEventListener("click", () => {
+        if (isSpinVerifying) return;
+        resetFaceVerification();
+        verifyMsg.textContent = "";
+        faceStepForm.style.display = "none";
+        idStepBox.style.display = "flex";
+        authTitle.textContent = "Upload your ID card";
+        authSubtitle.textContent = "Upload your ID card first, then complete face verification.";
+      });
+
+      // Step 2B Submit -> Saves Account, ID Card & Face Verification
+      faceStepForm.addEventListener("submit", e => {
         e.preventDefault();
         if (!pendingSignup) return;
 
         if (!idCardData) {
-          verifyMsg.textContent = "Please upload your government ID card first.";
+          verifyMsg.textContent = "Please upload your ID card first.";
           verifyMsg.className = "message negative";
           return;
         }
         if (isSpinVerifying || !faceVerified || !capturedFaceData) {
-          verifyMsg.textContent = "Please wait for the circular face verification to finish before creating your account.";
+          verifyMsg.textContent = "Please complete the 10-second circular face verification first.";
           verifyMsg.className = "message negative";
           return;
         }
