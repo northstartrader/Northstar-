@@ -6,6 +6,44 @@
   <title>Sign In — Northstar</title>
   <link rel="stylesheet" href="styles.css">
   <style>
+    .pw-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .pw-wrap input {
+      width: 100%;
+      padding-right: 42px;
+    }
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+    }
+    .eye-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .pw-rules {
+      margin-top: 8px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .pw-rule.met {
+      color: var(--green);
+      font-weight: 600;
+    }
     .verify-box {
       border: 1px solid var(--border);
       border-radius: 10px;
@@ -24,7 +62,7 @@
       margin-bottom: 10px;
       line-height: 1.45;
     }
-    .cam-frame {
+    .cam-frame, .id-frame {
       position: relative;
       width: 100%;
       aspect-ratio: 4 / 3;
@@ -36,8 +74,14 @@
       place-items: center;
       margin-bottom: 10px;
     }
+    .id-frame {
+      aspect-ratio: 16 / 9;
+      margin-top: 8px;
+      margin-bottom: 0;
+    }
     .cam-frame video,
-    .cam-frame img {
+    .cam-frame img,
+    .id-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -53,6 +97,16 @@
       font-size: 11px;
       color: var(--muted);
     }
+    .step-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(139, 124, 255, 0.16);
+      color: #b4a9ff;
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body class="auth-body">
@@ -60,14 +114,15 @@
     <div class="auth-header">
       <div class="brand"><span class="brand-mark">↗</span><span>northstar</span></div>
       <h1 id="authTitle">Create your trading account</h1>
-      <div class="subtitle">18+ age check and face verification required for new accounts.</div>
+      <div class="subtitle" id="authSubtitle">Enter your details to begin account registration.</div>
     </div>
 
-    <div class="auth-tabs">
+    <div class="auth-tabs" id="authTabs">
       <button type="button" id="signupModeBtn" class="active">Create Account</button>
       <button type="button" id="loginModeBtn">Sign In</button>
     </div>
 
+    <!-- STEP 1: ACCOUNT DETAILS & SIGN IN -->
     <form id="authForm" class="form-body" style="padding:0;">
       <div class="form-group" id="nameGroup">
         <label for="fullNameInput">Full Name</label>
@@ -86,13 +141,55 @@
 
       <div class="form-group">
         <label for="passwordInput">Password</label>
-        <input id="passwordInput" type="password" placeholder="••••••••" minlength="4" required>
+        <div class="pw-wrap">
+          <input id="passwordInput" type="password" placeholder="••••••••" minlength="8" required>
+          <button type="button" id="togglePwBtn" class="eye-btn" aria-label="Show password" title="Show or hide password">
+            <svg id="eyeOpenIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <svg id="eyeClosedIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
+          </button>
+        </div>
+        <div class="pw-rules" id="pwRulesBox">
+          <span id="ruleLen" class="pw-rule">• 8+ characters</span>
+          <span id="ruleUpper" class="pw-rule">• Uppercase (A-Z)</span>
+          <span id="ruleLower" class="pw-rule">• Lowercase (a-z)</span>
+          <span id="ruleNum" class="pw-rule">• Number (0-9)</span>
+          <span id="ruleSym" class="pw-rule">• Symbol (!@#$...)</span>
+        </div>
       </div>
 
-      <div class="form-group" id="faceVerifyGroup">
+      <button type="submit" id="submitAuthBtn" class="btn-primary" style="width:100%;margin-top:6px;">Create Account</button>
+      <div id="authMsg" class="message"></div>
+    </form>
+
+    <!-- STEP 2: IDENTITY & FACE VERIFICATION (SHOWN AFTER CLICKING CREATE ACCOUNT) -->
+    <form id="verifyStepForm" class="form-body" style="padding:0;display:none;">
+      <div style="text-align:center;">
+        <span class="step-pill">Step 2 of 2 · Identity Verification</span>
+      </div>
+
+      <div class="form-group">
         <div class="verify-box">
-          <div class="verify-title">Face Verification</div>
-          <div class="verify-help">Enable your camera, center your face in good lighting, and capture a clear photo.</div>
+          <div class="verify-title">1. Government ID Card Upload</div>
+          <div class="verify-help">Upload a clear photo of your National ID, International Passport, or Driver's License.</div>
+          <input id="idCardInput" type="file" accept="image/*" required>
+          <div class="id-frame">
+            <img id="idPreview" alt="ID card preview" style="display:none;">
+            <span id="idPlaceholder" class="subtitle" style="margin:0;">No ID card uploaded yet</span>
+          </div>
+          <div id="idStatus" class="cam-status">Status: Waiting for ID card</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="verify-box">
+          <div class="verify-title">2. Live Face Verification</div>
+          <div class="verify-help">Start your camera, center your face in clear lighting, and capture a live selfie.</div>
           <div class="cam-frame">
             <video id="faceVideo" autoplay playsinline muted style="display:none;"></video>
             <img id="facePreview" alt="Captured face preview" style="display:none;">
@@ -108,8 +205,9 @@
         </div>
       </div>
 
-      <button type="submit" id="submitAuthBtn" class="btn-primary" style="width:100%;margin-top:6px;">Create Account</button>
-      <div id="authMsg" class="message"></div>
+      <button type="submit" id="completeVerifyBtn" class="btn-green" style="width:100%;">Complete Verification &amp; Create Account</button>
+      <button type="button" id="backToDetailsBtn" class="btn-outline" style="width:100%;justify-content:center;">← Back to Account Details</button>
+      <div id="verifyMsg" class="message"></div>
     </form>
   </div>
 
@@ -124,21 +222,106 @@
       }
 
       let mode = "signup";
+      let pendingSignup = null;
       let cameraStream = null;
       let faceVerified = false;
       let capturedFaceData = null;
+      let idCardData = null;
 
+      const authTabs = document.getElementById("authTabs");
+      const authForm = document.getElementById("authForm");
+      const verifyStepForm = document.getElementById("verifyStepForm");
       const signupModeBtn = document.getElementById("signupModeBtn");
       const loginModeBtn = document.getElementById("loginModeBtn");
       const nameGroup = document.getElementById("nameGroup");
       const dobGroup = document.getElementById("dobGroup");
-      const faceVerifyGroup = document.getElementById("faceVerifyGroup");
       const fullNameInput = document.getElementById("fullNameInput");
       const dobInput = document.getElementById("dobInput");
+      const emailInput = document.getElementById("emailInput");
+      const passwordInput = document.getElementById("passwordInput");
+      const pwRulesBox = document.getElementById("pwRulesBox");
       const authTitle = document.getElementById("authTitle");
+      const authSubtitle = document.getElementById("authSubtitle");
       const submitAuthBtn = document.getElementById("submitAuthBtn");
       const authMsg = document.getElementById("authMsg");
+      const verifyMsg = document.getElementById("verifyMsg");
 
+      // Password Eye Toggle
+      const togglePwBtn = document.getElementById("togglePwBtn");
+      const eyeOpenIcon = document.getElementById("eyeOpenIcon");
+      const eyeClosedIcon = document.getElementById("eyeClosedIcon");
+
+      togglePwBtn.addEventListener("click", () => {
+        const isHidden = passwordInput.type === "password";
+        passwordInput.type = isHidden ? "text" : "password";
+        eyeOpenIcon.style.display = isHidden ? "none" : "block";
+        eyeClosedIcon.style.display = isHidden ? "block" : "none";
+        togglePwBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+      });
+
+      // Live Password Strength Rules
+      function checkPasswordRules(pw) {
+        const rules = {
+          len: pw.length >= 8,
+          upper: /[A-Z]/.test(pw),
+          lower: /[a-z]/.test(pw),
+          num: /[0-9]/.test(pw),
+          sym: /[^A-Za-z0-9]/.test(pw)
+        };
+        document.getElementById("ruleLen").classList.toggle("met", rules.len);
+        document.getElementById("ruleUpper").classList.toggle("met", rules.upper);
+        document.getElementById("ruleLower").classList.toggle("met", rules.lower);
+        document.getElementById("ruleNum").classList.toggle("met", rules.num);
+        document.getElementById("ruleSym").classList.toggle("met", rules.sym);
+        return rules.len && rules.upper && rules.lower && rules.num && rules.sym;
+      }
+
+      passwordInput.addEventListener("input", () => {
+        if (mode === "signup") checkPasswordRules(passwordInput.value);
+      });
+
+      function calculateAge(dobString) {
+        if (!dobString) return -1;
+        const birth = new Date(dobString + "T00:00:00");
+        if (Number.isNaN(birth.getTime())) return -1;
+        const today = new Date();
+        let age = today.getFullYear() - birth.getFullYear();
+        const m = today.getMonth() - birth.getMonth();
+        if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
+          age--;
+        }
+        return age;
+      }
+
+      // ID Card Upload
+      const idCardInput = document.getElementById("idCardInput");
+      const idPreview = document.getElementById("idPreview");
+      const idPlaceholder = document.getElementById("idPlaceholder");
+      const idStatus = document.getElementById("idStatus");
+
+      idCardInput.addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) {
+          idCardData = null;
+          idPreview.style.display = "none";
+          idPlaceholder.style.display = "inline";
+          idStatus.textContent = "Status: Waiting for ID card";
+          idStatus.className = "cam-status";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          idCardData = reader.result;
+          idPreview.src = idCardData;
+          idPreview.style.display = "block";
+          idPlaceholder.style.display = "none";
+          idStatus.textContent = `Status: ID card attached (${file.name})`;
+          idStatus.className = "cam-status positive";
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Face Camera Verification
       const videoEl = document.getElementById("faceVideo");
       const previewEl = document.getElementById("facePreview");
       const canvasEl = document.getElementById("faceCanvas");
@@ -171,21 +354,8 @@
         faceStatus.className = "cam-status";
       }
 
-      function calculateAge(dobString) {
-        if (!dobString) return -1;
-        const birth = new Date(dobString + "T00:00:00");
-        if (Number.isNaN(birth.getTime())) return -1;
-        const today = new Date();
-        let age = today.getFullYear() - birth.getFullYear();
-        const m = today.getMonth() - birth.getMonth();
-        if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
-          age--;
-        }
-        return age;
-      }
-
       startCamBtn.addEventListener("click", async () => {
-        authMsg.textContent = "";
+        verifyMsg.textContent = "";
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
           faceStatus.textContent = "Status: Camera API not supported in this browser.";
           faceStatus.className = "cam-status negative";
@@ -202,7 +372,7 @@
           videoEl.srcObject = cameraStream;
           videoEl.style.display = "block";
           captureFaceBtn.disabled = false;
-          faceStatus.textContent = "Status: Camera active — position your face and click Capture Face.";
+          faceStatus.textContent = "Status: Camera active — center your face and press Capture Face.";
           faceStatus.className = "cam-status";
         } catch (_) {
           camPlaceholder.style.display = "inline";
@@ -236,18 +406,22 @@
         startCamBtn.click();
       });
 
+      // Switch between Create Account and Sign In
       signupModeBtn.addEventListener("click", () => {
         mode = "signup";
         signupModeBtn.classList.add("active");
         loginModeBtn.classList.remove("active");
         nameGroup.style.display = "block";
         dobGroup.style.display = "block";
-        faceVerifyGroup.style.display = "block";
+        pwRulesBox.style.display = "grid";
         fullNameInput.required = true;
         dobInput.required = true;
+        passwordInput.minLength = 8;
         authTitle.textContent = "Create your trading account";
+        authSubtitle.textContent = "Enter your details to begin account registration.";
         submitAuthBtn.textContent = "Create Account";
         authMsg.textContent = "";
+        checkPasswordRules(passwordInput.value);
       });
 
       loginModeBtn.addEventListener("click", () => {
@@ -256,53 +430,111 @@
         signupModeBtn.classList.remove("active");
         nameGroup.style.display = "none";
         dobGroup.style.display = "none";
-        faceVerifyGroup.style.display = "none";
+        pwRulesBox.style.display = "none";
         fullNameInput.required = false;
         dobInput.required = false;
+        passwordInput.minLength = 4;
         stopCamera();
         authTitle.textContent = "Sign in to your account";
+        authSubtitle.textContent = "Access your trading balance and permanent ledger.";
         submitAuthBtn.textContent = "Sign In";
         authMsg.textContent = "";
       });
 
-      document.getElementById("authForm").addEventListener("submit", e => {
+      // Step 1 Submit
+      authForm.addEventListener("submit", e => {
         e.preventDefault();
-        const fullName = fullNameInput.value;
-        const email = document.getElementById("emailInput").value;
-        const password = document.getElementById("passwordInput").value;
+        const fullName = fullNameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
 
-        if (mode === "signup") {
-          const age = calculateAge(dobInput.value);
-          if (age < 0) {
-            authMsg.textContent = "Please enter a valid date of birth.";
+        if (mode === "login") {
+          const res = Northstar.loginAccount(email, password);
+          if (!res.ok) {
+            authMsg.textContent = res.msg;
             authMsg.className = "message negative";
             return;
           }
-          if (age < 18) {
-            authMsg.textContent = "You must be at least 18 years old to create an account.";
-            authMsg.className = "message negative";
-            return;
-          }
-          if (!faceVerified || !capturedFaceData) {
-            authMsg.textContent = "Please complete face verification before creating an account.";
-            authMsg.className = "message negative";
-            return;
-          }
+          window.location.href = "dashboard.html";
+          return;
         }
 
-        const res = mode === "signup"
-          ? Northstar.registerAccount(fullName, email, password)
-          : Northstar.loginAccount(email, password);
-
-        if (!res.ok) {
-          authMsg.textContent = res.msg;
+        const age = calculateAge(dobInput.value);
+        if (age < 0) {
+          authMsg.textContent = "Please enter a valid date of birth.";
+          authMsg.className = "message negative";
+          return;
+        }
+        if (age < 18) {
+          authMsg.textContent = "You must be at least 18 years old to create an account.";
+          authMsg.className = "message negative";
+          return;
+        }
+        if (!checkPasswordRules(password)) {
+          authMsg.textContent = "Password must be at least 8 characters and include uppercase, lowercase, a number, and a symbol.";
           authMsg.className = "message negative";
           return;
         }
 
-        if (mode === "signup" && Northstar.state.account) {
-          Northstar.state.account.dob = dobInput.value;
-          Northstar.state.account.ageAtSignup = calculateAge(dobInput.value);
+        pendingSignup = {
+          fullName,
+          dob: dobInput.value,
+          age,
+          email,
+          password
+        };
+
+        authMsg.textContent = "";
+        authForm.style.display = "none";
+        authTabs.style.display = "none";
+        verifyStepForm.style.display = "flex";
+        authTitle.textContent = "Verify your identity";
+        authSubtitle.textContent = "Upload your ID card and complete face verification to finish.";
+      });
+
+      // Back to Step 1
+      document.getElementById("backToDetailsBtn").addEventListener("click", () => {
+        stopCamera();
+        verifyMsg.textContent = "";
+        verifyStepForm.style.display = "none";
+        authForm.style.display = "flex";
+        authTabs.style.display = "grid";
+        authTitle.textContent = "Create your trading account";
+        authSubtitle.textContent = "Enter your details to begin account registration.";
+      });
+
+      // Step 2 Submit (ID Card + Face Verification)
+      verifyStepForm.addEventListener("submit", e => {
+        e.preventDefault();
+        if (!pendingSignup) return;
+
+        if (!idCardData) {
+          verifyMsg.textContent = "Please upload your government ID card first.";
+          verifyMsg.className = "message negative";
+          return;
+        }
+        if (!faceVerified || !capturedFaceData) {
+          verifyMsg.textContent = "Please capture your face using the camera before continuing.";
+          verifyMsg.className = "message negative";
+          return;
+        }
+
+        const res = Northstar.registerAccount(
+          pendingSignup.fullName,
+          pendingSignup.email,
+          pendingSignup.password
+        );
+
+        if (!res.ok) {
+          verifyMsg.textContent = res.msg;
+          verifyMsg.className = "message negative";
+          return;
+        }
+
+        if (Northstar.state.account) {
+          Northstar.state.account.dob = pendingSignup.dob;
+          Northstar.state.account.ageAtSignup = pendingSignup.age;
+          Northstar.state.account.idCardVerified = true;
           Northstar.state.account.faceVerified = true;
           Northstar.persistCurrentAccount();
         }
