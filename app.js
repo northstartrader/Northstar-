@@ -73,6 +73,148 @@ const Northstar = (() => {
   const formatPrice = asset => formatPriceValue(asset.price, asset.market);
   const roundQty = q => Math.round(q * 1e8) / 1e8;
 
+  // 10-second entry delay gate before revealing page content
+  function initEntryDelay(seconds = 10) {
+    const totalSec = Math.max(1, Number(seconds) || 10);
+
+    if (!document.getElementById("northstarDelayStyle")) {
+      const style = document.createElement("style");
+      style.id = "northstarDelayStyle";
+      style.textContent = `
+        body.ns-delay-locked { overflow: hidden !important; }
+        #northstarEntryOverlay {
+          position: fixed;
+          inset: 0;
+          z-index: 10000;
+          display: grid;
+          place-items: center;
+          padding: 24px;
+          background: radial-gradient(circle at top, #171d2b 0%, #090c12 72%);
+          color: #eef2f7;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          transition: opacity 0.28s ease;
+        }
+        #northstarEntryOverlay.ns-fade-out {
+          opacity: 0;
+          pointer-events: none;
+        }
+        .ns-delay-card {
+          width: 100%;
+          max-width: 390px;
+          padding: 30px 24px;
+          border-radius: 16px;
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          background: rgba(18, 23, 33, 0.94);
+          box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+          text-align: center;
+        }
+        .ns-delay-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 6px 12px;
+          border-radius: 999px;
+          background: rgba(139, 124, 255, 0.14);
+          color: #a99eff;
+          font-size: 12px;
+          font-weight: 600;
+          margin-bottom: 16px;
+        }
+        .ns-delay-spinner {
+          width: 44px;
+          height: 44px;
+          margin: 0 auto 14px;
+          border-radius: 50%;
+          border: 3px solid rgba(255, 255, 255, 0.12);
+          border-top-color: #8b7cff;
+          animation: nsSpin 0.9s linear infinite;
+        }
+        @keyframes nsSpin {
+          to { transform: rotate(360deg); }
+        }
+        .ns-delay-title {
+          margin: 0 0 8px;
+          font-size: 18px;
+          font-weight: 700;
+        }
+        .ns-delay-sub {
+          margin: 0 0 18px;
+          font-size: 13px;
+          color: #9aa7b8;
+          line-height: 1.5;
+        }
+        .ns-delay-count {
+          font-size: 28px;
+          font-weight: 800;
+          color: #ffffff;
+          letter-spacing: -0.02em;
+        }
+        .ns-delay-bar-wrap {
+          margin-top: 14px;
+          height: 6px;
+          width: 100%;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.08);
+          overflow: hidden;
+        }
+        .ns-delay-bar {
+          height: 100%;
+          width: 0%;
+          background: linear-gradient(90deg, #8b7cff, #38d399);
+          transition: width 1s linear;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    document.body.classList.add("ns-delay-locked");
+
+    let overlay = document.getElementById("northstarEntryOverlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.id = "northstarEntryOverlay";
+      overlay.innerHTML = `
+        <div class="ns-delay-card">
+          <div class="ns-delay-badge">↗ Northstar · Preparing Page</div>
+          <div class="ns-delay-spinner"></div>
+          <h2 class="ns-delay-title">Please wait before entering</h2>
+          <p class="ns-delay-sub">Initializing market session and security checks…</p>
+          <div id="nsCountdownText" class="ns-delay-count">${totalSec}s</div>
+          <div class="ns-delay-bar-wrap">
+            <div id="nsProgressBar" class="ns-delay-bar"></div>
+          </div>
+        </div>
+      `;
+      document.body.appendChild(overlay);
+    }
+
+    return new Promise(resolve => {
+      let remaining = totalSec;
+      const countEl = document.getElementById("nsCountdownText");
+      const barEl = document.getElementById("nsProgressBar");
+
+      if (countEl) countEl.textContent = `${remaining}s`;
+      if (barEl) barEl.style.width = "0%";
+
+      const timer = setInterval(() => {
+        remaining -= 1;
+        const elapsedPct = Math.min(100, Math.round(((totalSec - Math.max(0, remaining)) / totalSec) * 100));
+        if (countEl) countEl.textContent = `${Math.max(0, remaining)}s`;
+        if (barEl) barEl.style.width = `${elapsedPct}%`;
+
+        if (remaining <= 0) {
+          clearInterval(timer);
+          overlay.classList.add("ns-fade-out");
+          setTimeout(() => {
+            overlay.remove();
+            document.body.classList.remove("ns-delay-locked");
+            resolve();
+          }, 280);
+        }
+      }, 1000);
+    });
+  }
+
   function persistCurrentAccount() {
     if (!state.email || !state.account) return;
     const db = loadDB();
@@ -452,6 +594,7 @@ const Northstar = (() => {
     money,
     formatPrice,
     formatPriceValue,
+    initEntryDelay,
     registerAccount,
     loginAccount,
     logout,
