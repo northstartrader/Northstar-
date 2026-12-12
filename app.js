@@ -8,25 +8,41 @@ const Northstar = (() => {
     { symbol: "TSLA", name: "Tesla, Inc.", market: "Stocks", price: 172.63, change: -1.36, icon: "T", unit: "shares", color: "#e65b5b" },
     { symbol: "MSFT", name: "Microsoft", market: "Stocks", price: 425.22, change: 1.14, icon: "M", unit: "shares", color: "#51a5e8" },
     { symbol: "AMZN", name: "Amazon.com", market: "Stocks", price: 186.40, change: 0.95, icon: "Z", unit: "shares", color: "#f59e0b" },
-    { symbol: "BTC", name: "Bitcoin", market: "Crypto", price: 67420.50, change: 3.18, icon: "₿", unit: "BTC", color: "#f2a93b" },
-    { symbol: "ETH", name: "Ethereum", market: "Crypto", price: 3528.16, change: 1.75, icon: "◆", unit: "ETH", color: "#687de0" },
-    { symbol: "SOL", name: "Solana", market: "Crypto", price: 143.72, change: -2.08, icon: "S", unit: "SOL", color: "#8b72ef" },
-    { symbol: "EUR/USD", name: "Euro / US Dollar", market: "Forex", price: 1.0842, change: 0.24, icon: "€", unit: "EUR", color: "#567ddd" },
-    { symbol: "GBP/USD", name: "British Pound / US Dollar", market: "Forex", price: 1.2718, change: -0.11, icon: "£", unit: "GBP", color: "#a678db" },
-    { symbol: "USD/JPY", name: "US Dollar / Japanese Yen", market: "Forex", price: 156.72, change: 0.39, icon: "¥", unit: "USD", color: "#df6874" }
+    { symbol: "BTC", name: "Bitcoin", market: "Crypto", price: 67420.50, change: 3.18, icon: "₿", unit: "BTC", color: "#f2a93b", cgId: "bitcoin" },
+    { symbol: "ETH", name: "Ethereum", market: "Crypto", price: 3528.16, change: 1.75, icon: "◆", unit: "ETH", color: "#687de0", cgId: "ethereum" },
+    { symbol: "SOL", name: "Solana", market: "Crypto", price: 143.72, change: -2.08, icon: "S", unit: "SOL", color: "#8b72ef", cgId: "solana" },
+    { symbol: "EUR/USD", name: "Euro / US Dollar", market: "Forex", price: 1.0842, change: 0.24, icon: "€", unit: "EUR", color: "#567ddd", fxBase: "EUR", fxQuote: "USD" },
+    { symbol: "GBP/USD", name: "British Pound / US Dollar", market: "Forex", price: 1.2718, change: -0.11, icon: "£", unit: "GBP", color: "#a678db", fxBase: "GBP", fxQuote: "USD" },
+    { symbol: "USD/JPY", name: "US Dollar / Japanese Yen", market: "Forex", price: 156.72, change: 0.39, icon: "¥", unit: "USD", color: "#df6874", fxBase: "USD", fxQuote: "JPY" }
   ];
 
   const marketSingular = { Stocks: "Stock", Crypto: "Crypto", Forex: "Forex" };
 
-  function generateSeries(basePrice, count = 48) {
+  function buildPoints(prices, labels) {
+    return prices.map((price, idx) => ({
+      price: Number(price),
+      label: labels && labels[idx] ? labels[idx] : `#${idx + 1}`
+    }));
+  }
+
+  function generateSeries(basePrice, count = 48, range = "1W") {
     const arr = [];
     let p = basePrice * (0.97 + Math.random() * 0.04);
+    const vol = range === "1D" ? 0.004 : range === "1W" ? 0.01 : range === "1M" ? 0.025 : 0.06;
     for (let i = 0; i < count - 1; i++) {
-      p *= 1 + (Math.random() - 0.495) * 0.008;
+      p *= 1 + (Math.random() - 0.495) * vol;
       arr.push(p);
     }
     arr.push(basePrice);
-    return arr;
+    const now = Date.now();
+    const stepMs = range === "1D" ? 15 * 60e3 : range === "1W" ? 3.5 * 3600e3 : range === "1M" ? 14 * 3600e3 : 7.5 * 86400e3;
+    const labels = arr.map((_, i) => {
+      const d = new Date(now - (arr.length - 1 - i) * stepMs);
+      return range === "1D"
+        ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        : d.toLocaleDateString([], { month: "short", day: "numeric" });
+    });
+    return buildPoints(arr, labels);
   }
 
   function loadDB() {
@@ -40,7 +56,7 @@ const Northstar = (() => {
   const state = {
     email: localStorage.getItem(SESSION_KEY) || null,
     account: null,
-    assets: defaultAssets.map(a => ({ ...a, series: generateSeries(a.price, 48) }))
+    assets: defaultAssets.map(a => ({ ...a, series: generateSeries(a.price, 48, "1W") }))
   };
 
   const listeners = new Set();
@@ -51,7 +67,10 @@ const Northstar = (() => {
     style: "currency", currency: "USD", maximumFractionDigits: 2
   }).format(Number(val) || 0);
 
-  const formatPrice = asset => asset.market === "Forex" ? Number(asset.price).toFixed(4) : money(asset.price);
+  const formatPriceValue = (price, market) =>
+    market === "Forex" ? Number(price).toFixed(4) : money(price);
+
+  const formatPrice = asset => formatPriceValue(asset.price, asset.market);
   const roundQty = q => Math.round(q * 1e8) / 1e8;
 
   function persistCurrentAccount() {
@@ -117,12 +136,87 @@ const Northstar = (() => {
         if (asset && info?.usd) {
           asset.price = info.usd;
           asset.change = Number((info.usd_24h_change || 0).toFixed(2));
-          asset.series.push(asset.price);
-          if (asset.series.length > 48) asset.series.shift();
+          asset.series.push({
+            price: asset.price,
+            label: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          });
+          if (asset.series.length > 60) asset.series.shift();
         }
       });
       notify();
     } catch (_) {}
+  }
+
+  async function loadAssetChart(asset, range = "1W") {
+    if (!asset) return [];
+    const daysMap = { "1D": "1", "1W": "7", "1M": "30", "1Y": "365" };
+
+    if (asset.cgId) {
+      try {
+        const days = daysMap[range] || "7";
+        const res = await fetch(`https://api.coingecko.com/api/v3/coins/${asset.cgId}/market_chart?vs_currency=usd&days=${days}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.prices) && data.prices.length > 1) {
+            const raw = data.prices.slice(-60);
+            const pts = raw.map(([ts, price]) => {
+              const d = new Date(ts);
+              const label = range === "1D"
+                ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+                : d.toLocaleDateString([], { month: "short", day: "numeric" });
+              return { price: Number(price), label };
+            });
+            pts[pts.length - 1].price = asset.price;
+            asset.series = pts;
+            return pts;
+          }
+        }
+      } catch (_) {}
+    }
+
+    if (asset.fxBase && asset.fxQuote) {
+      try {
+        const daysBack = range === "1D" ? 3 : range === "1W" ? 7 : range === "1M" ? 30 : 365;
+        const start = new Date(Date.now() - daysBack * 86400e3).toISOString().slice(0, 10);
+        const res = await fetch(`https://api.frankfurter.dev/v1/${start}..?base=${asset.fxBase}&symbols=${asset.fxQuote}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.rates) {
+            const dates = Object.keys(data.rates).sort();
+            const pts = dates.map(dt => ({
+              price: Number(data.rates[dt][asset.fxQuote]),
+              label: new Date(dt + "T00:00:00").toLocaleDateString([], { month: "short", day: "numeric" })
+            }));
+            if (pts.length > 1) {
+              asset.price = pts[pts.length - 1].price;
+              asset.series = pts;
+              return pts;
+            }
+          }
+        }
+      } catch (_) {}
+    }
+
+    const pts = generateSeries(asset.price, 48, range);
+    asset.series = pts;
+    return pts;
+  }
+
+  function startLiveTicker() {
+    syncLiveCryptoPrices();
+    setInterval(syncLiveCryptoPrices, 30000);
+    setInterval(() => {
+      state.assets.forEach(a => {
+        const drift = (Math.random() - 0.495) * (a.market === "Forex" ? 0.0008 : 0.0022);
+        a.price = Math.max(a.market === "Forex" ? 0.0001 : 0.01, a.price * (1 + drift));
+        a.series.push({
+          price: a.price,
+          label: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+        });
+        if (a.series.length > 60) a.series.shift();
+      });
+      notify();
+    }, 2500);
   }
 
   function initSession() {
@@ -137,7 +231,7 @@ const Northstar = (() => {
       return false;
     }
     state.account = db[state.email];
-    syncLiveCryptoPrices();
+    startLiveTicker();
     return true;
   }
 
@@ -301,7 +395,7 @@ const Northstar = (() => {
            </a>`
       ).join("")}
       <div class="side-note">
-        <div class="live-pill"><span class="live-dot"></span><span>Permanent Ledger</span></div>
+        <div class="live-pill"><span class="live-dot"></span><span>Live Market Feed</span></div>
         All deposits, withdrawals &amp; trades are saved permanently.
       </div>`;
 
@@ -357,10 +451,12 @@ const Northstar = (() => {
     generateSeries,
     money,
     formatPrice,
+    formatPriceValue,
     registerAccount,
     loginAccount,
     logout,
     initSession,
+    loadAssetChart,
     persistCurrentAccount,
     getMetrics,
     depositFunds,
