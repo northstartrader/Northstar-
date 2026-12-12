@@ -5,6 +5,52 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Deposit & Withdraw — Northstar</title>
   <link rel="stylesheet" href="styles.css">
+  <style>
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(6, 9, 14, 0.78);
+      backdrop-filter: blur(4px);
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-box {
+      width: 100%;
+      max-width: 410px;
+      padding: 26px 24px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      text-align: center;
+    }
+    .modal-icon {
+      display: grid;
+      place-items: center;
+      width: 46px;
+      height: 46px;
+      margin: 0 auto 14px;
+      border-radius: 50%;
+      background: rgba(255, 109, 126, 0.14);
+      color: var(--red);
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .modal-text {
+      margin: 0 0 20px;
+      color: #cbd4df;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+  </style>
 </head>
 <body>
   <div class="app">
@@ -22,7 +68,7 @@
           </div>
           <form id="depositForm" class="form-body">
             <div class="form-group">
-              <label>Quick Amount (USD / USDT)</label>
+              <label>Quick Amount (USD)</label>
               <div class="preset-row">
                 <button type="button" class="preset-btn" data-amt="500">$500</button>
                 <button type="button" class="preset-btn" data-amt="2500">$2,500</button>
@@ -31,35 +77,26 @@
               </div>
             </div>
             <div class="form-group">
-              <label for="depositAmount">Amount (USD / USDT)</label>
+              <label for="depositAmount">Amount (USD)</label>
               <input id="depositAmount" type="number" min="1" step="0.01" placeholder="1000.00" required>
             </div>
             <div class="form-group">
-              <label for="depositMethod">Payment / Crypto Wallet Source</label>
+              <label for="depositMethod">Payment Method</label>
               <select id="depositMethod">
-                <option value="Binance USDT Wallet">Binance (USDT)</option>
-                <option value="Bybit USDT Wallet">Bybit (USDT)</option>
-                <option value="OKX USDT Wallet">OKX (USDT)</option>
-                <option value="KuCoin USDT Wallet">KuCoin (USDT)</option>
-                <option value="Trust Wallet (USDT)">Trust Wallet (USDT)</option>
-                <option value="MetaMask (USDT)">MetaMask (USDT)</option>
-                <option value="Coinbase Wallet (USDT)">Coinbase Wallet (USDT)</option>
-                <option value="Phantom Wallet (USDT)">Phantom (USDT)</option>
-                <option value="Bank Transfer">Bank Transfer</option>
-                <option value="Debit / Credit Card">Debit / Credit Card</option>
+                <option value="Bank Transfer">Bank Transfer (NGN / USD Wire)</option>
+                <option value="Card / Paystack">Debit / Credit Card (Paystack)</option>
+                <option value="USDT (TRC-20)">Crypto Stablecoin (USDT TRC-20)</option>
+                <option value="Binance USDT">Binance (USDT)</option>
+                <option value="Bybit USDT">Bybit (USDT)</option>
+                <option value="OKX USDT">OKX (USDT)</option>
+                <option value="KuCoin USDT">KuCoin (USDT)</option>
+                <option value="Trust Wallet USDT">Trust Wallet (USDT)</option>
+                <option value="MetaMask USDT">MetaMask (USDT)</option>
+                <option value="Coinbase Wallet USDT">Coinbase Wallet (USDT)</option>
+                <option value="Phantom USDT">Phantom (USDT)</option>
               </select>
             </div>
-            <div class="form-group" id="depositNetworkGroup">
-              <label for="depositNetwork">USDT Network</label>
-              <select id="depositNetwork">
-                <option value="TRC-20 (Tron)">TRC-20 (Tron)</option>
-                <option value="BEP-20 (BNB Smart Chain)">BEP-20 (BNB Smart Chain)</option>
-                <option value="ERC-20 (Ethereum)">ERC-20 (Ethereum)</option>
-                <option value="Polygon">Polygon</option>
-                <option value="Solana">Solana</option>
-              </select>
-            </div>
-            <button type="submit" class="btn-green">Confirm Deposit</button>
+            <button type="submit" id="depositBtn" class="btn-green">Confirm Deposit</button>
             <div id="depositMsg" class="message" style="text-align:left;margin-top:0;"></div>
           </form>
         </div>
@@ -72,49 +109,40 @@
           </div>
           <form id="withdrawForm" class="form-body">
             <div class="form-group">
-              <label for="withdrawAmount">Amount (USD / USDT)</label>
+              <label for="withdrawAmount">Amount (USD)</label>
               <input id="withdrawAmount" type="number" min="1" step="0.01" placeholder="500.00" required>
             </div>
             <div class="form-group">
-              <label for="withdrawMethod">USDT Crypto Wallet / Payout Channel</label>
+              <label for="withdrawMethod">Payout Channel</label>
               <select id="withdrawMethod">
-                <option value="Binance USDT Wallet">Binance (USDT)</option>
-                <option value="Bybit USDT Wallet">Bybit (USDT)</option>
-                <option value="OKX USDT Wallet">OKX (USDT)</option>
-                <option value="KuCoin USDT Wallet">KuCoin (USDT)</option>
-                <option value="Trust Wallet (USDT)">Trust Wallet (USDT)</option>
-                <option value="MetaMask (USDT)">MetaMask (USDT)</option>
-                <option value="Coinbase Wallet (USDT)">Coinbase Wallet (USDT)</option>
-                <option value="Phantom Wallet (USDT)">Phantom (USDT)</option>
-                <option value="Custom USDT Wallet">Other USDT Wallet</option>
                 <option value="Local Bank Payout">Local Bank Account</option>
                 <option value="International Wire">International Bank Wire</option>
-              </select>
-            </div>
-            <div class="form-group" id="withdrawNetworkGroup">
-              <label for="withdrawNetwork">USDT Network</label>
-              <select id="withdrawNetwork">
-                <option value="TRC-20 (Tron)">TRC-20 (Tron)</option>
-                <option value="BEP-20 (BNB Smart Chain)">BEP-20 (BNB Smart Chain)</option>
-                <option value="ERC-20 (Ethereum)">ERC-20 (Ethereum)</option>
-                <option value="Polygon">Polygon</option>
-                <option value="Solana">Solana</option>
+                <option value="USDT Wallet">USDT Crypto Wallet</option>
+                <option value="Binance USDT">Binance (USDT)</option>
+                <option value="Bybit USDT">Bybit (USDT)</option>
+                <option value="OKX USDT">OKX (USDT)</option>
+                <option value="KuCoin USDT">KuCoin (USDT)</option>
+                <option value="Trust Wallet USDT">Trust Wallet (USDT)</option>
+                <option value="MetaMask USDT">MetaMask (USDT)</option>
+                <option value="Coinbase Wallet USDT">Coinbase Wallet (USDT)</option>
+                <option value="Phantom USDT">Phantom (USDT)</option>
               </select>
             </div>
             <div class="form-group">
-              <label for="withdrawDest" id="withdrawDestLabel">USDT Wallet Address / UID</label>
-              <input id="withdrawDest" type="text" placeholder="e.g. TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE or Binance UID" required>
+              <label for="withdrawDest">Bank Account Number / Wallet Address</label>
+              <input id="withdrawDest" type="text" placeholder="e.g. GTBank - 0123456789 or TQn9..." required>
             </div>
-            <button type="submit" class="btn-red">Request Withdrawal</button>
+            <button type="submit" id="withdrawBtn" class="btn-red">Request Withdrawal</button>
             <div id="withdrawMsg" class="message" style="text-align:left;margin-top:0;"></div>
           </form>
         </div>
       </div>
 
+      <!-- PERMANENT TRANSACTION HISTORY -->
       <div class="panel">
         <div class="panel-head">
-          <div class="panel-title">Permanent Deposit &amp; Withdrawal History</div>
-          <span class="subtitle">Cannot be deleted</span>
+          <div class="panel-title">Permanent Wallet Ledger</div>
+          <span class="subtitle">Deposits &amp; withdrawals</span>
         </div>
         <div class="table-wrap">
           <table>
@@ -122,7 +150,7 @@
               <tr>
                 <th>Date &amp; Time</th>
                 <th>Type</th>
-                <th>Wallet / Method</th>
+                <th>Method / Destination</th>
                 <th>Reference</th>
                 <th>Status</th>
                 <th>Amount</th>
@@ -135,116 +163,83 @@
     </main>
   </div>
 
+  <!-- SERVER ISSUE POPUP -->
+  <div id="serverModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="serverModalTitle">
+    <div class="modal-box">
+      <div class="modal-icon">!</div>
+      <h2 id="serverModalTitle" class="modal-title">Connection Issue</h2>
+      <p class="modal-text">Dear Trader, there is an issue connecting with the server. Please contact our customer service.</p>
+      <button type="button" id="closeServerModal" class="btn-primary" style="width:100%;">OK</button>
+    </div>
+  </div>
+
   <script src="app.js"></script>
   <script>
-    if (!Northstar.initSession()) throw new Error("Redirecting");
-    Northstar.renderShell("wallet", "Deposit & Withdraw", "Fund your trading account or withdraw to Binance, Bybit, OKX, Trust Wallet, and more.");
+    (() => {
+      if (!Northstar.initSession()) return;
+      Northstar.renderShell("wallet", "Deposit & Withdraw", "Fund your trading account or withdraw available cash.");
 
-    const depositMethodSelect = document.getElementById("depositMethod");
-    const depositNetworkGroup = document.getElementById("depositNetworkGroup");
-    const depositNetworkSelect = document.getElementById("depositNetwork");
+      const serverModal = document.getElementById("serverModal");
+      const closeServerModal = document.getElementById("closeServerModal");
 
-    const withdrawMethodSelect = document.getElementById("withdrawMethod");
-    const withdrawNetworkGroup = document.getElementById("withdrawNetworkGroup");
-    const withdrawNetworkSelect = document.getElementById("withdrawNetwork");
-    const withdrawDestLabel = document.getElementById("withdrawDestLabel");
-    const withdrawDestInput = document.getElementById("withdrawDest");
-
-    function isCryptoChannel(val) {
-      return val.includes("USDT") || val.includes("MetaMask") || val.includes("Trust Wallet") || val.includes("Phantom");
-    }
-
-    function syncChannelFields() {
-      const depCrypto = isCryptoChannel(depositMethodSelect.value);
-      depositNetworkGroup.style.display = depCrypto ? "block" : "none";
-
-      const wdrCrypto = isCryptoChannel(withdrawMethodSelect.value);
-      withdrawNetworkGroup.style.display = wdrCrypto ? "block" : "none";
-      if (wdrCrypto) {
-        withdrawDestLabel.textContent = "USDT Wallet Address / Exchange UID";
-        withdrawDestInput.placeholder = "e.g. TQn9Y2khEsLJW1ChVWFMSMeRDow5KcbLSE or Binance UID";
-      } else {
-        withdrawDestLabel.textContent = "Bank Account Number / IBAN";
-        withdrawDestInput.placeholder = "e.g. GTBank - 0123456789";
-      }
-    }
-
-    depositMethodSelect.addEventListener("change", syncChannelFields);
-    withdrawMethodSelect.addEventListener("change", syncChannelFields);
-    syncChannelFields();
-
-    function renderWallet() {
-      Northstar.renderSummaryCards();
-      const cash = Number(Northstar.state.account.balance) || 0;
-      document.getElementById("withdrawableLabel").textContent = `Available: ${Northstar.money(cash)}`;
-
-      const tbody = document.getElementById("txBody");
-      const txs = Northstar.state.account.transactions;
-      if (!txs.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty">No deposits or withdrawals yet.</td></tr>';
-        return;
+      function openServerPopup() {
+        serverModal.classList.add("open");
       }
 
-      tbody.innerHTML = txs.map(tx => {
-        const isDep = tx.type === "deposit";
-        return `
-          <tr>
-            <td style="text-align:left;color:var(--muted)">${new Date(tx.created_at).toLocaleString()}</td>
-            <td class="${isDep ? "positive" : "negative"}"><strong>${tx.type.toUpperCase()}</strong></td>
-            <td>${tx.method}</td>
-            <td style="color:var(--muted);font-family:monospace;">${tx.reference}</td>
-            <td><span class="badge ${tx.status}">${tx.status}</span></td>
-            <td class="${isDep ? "positive" : "negative"}"><strong>${isDep ? "+" : "-"}${Northstar.money(tx.amount)}</strong></td>
-          </tr>`;
-      }).join("");
-    }
-
-    document.querySelectorAll(".preset-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.getElementById("depositAmount").value = btn.dataset.amt;
+      closeServerModal.addEventListener("click", () => {
+        serverModal.classList.remove("open");
       });
-    });
 
-    document.getElementById("depositForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const msg = document.getElementById("depositMsg");
-      const baseMethod = depositMethodSelect.value;
-      const fullMethod = isCryptoChannel(baseMethod)
-        ? `${baseMethod} · ${depositNetworkSelect.value}`
-        : baseMethod;
+      serverModal.addEventListener("click", e => {
+        if (e.target === serverModal) serverModal.classList.remove("open");
+      });
 
-      const res = Northstar.depositFunds(
-        document.getElementById("depositAmount").value,
-        fullMethod
-      );
-      msg.textContent = res.msg;
-      msg.className = `message ${res.ok ? "positive" : "negative"}`;
-      if (res.ok) document.getElementById("depositAmount").value = "";
-    });
+      function renderWallet() {
+        Northstar.renderSummaryCards();
+        const acct = Northstar.state.account || Northstar.state.wallet || { balance: 0, transactions: [] };
+        const cash = Number(acct.balance) || 0;
+        document.getElementById("withdrawableLabel").textContent = `Available: ${Northstar.money(cash)}`;
 
-    document.getElementById("withdrawForm").addEventListener("submit", e => {
-      e.preventDefault();
-      const msg = document.getElementById("withdrawMsg");
-      const baseMethod = withdrawMethodSelect.value;
-      const fullMethod = isCryptoChannel(baseMethod)
-        ? `${baseMethod} · ${withdrawNetworkSelect.value}`
-        : baseMethod;
+        const tbody = document.getElementById("txBody");
+        const txs = acct.transactions || Northstar.state.transactions || [];
+        if (!txs.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty">No deposits or withdrawals yet.</td></tr>';
+          return;
+        }
 
-      const res = Northstar.withdrawFunds(
-        document.getElementById("withdrawAmount").value,
-        fullMethod,
-        withdrawDestInput.value
-      );
-      msg.textContent = res.msg;
-      msg.className = `message ${res.ok ? "positive" : "negative"}`;
-      if (res.ok) {
-        document.getElementById("withdrawAmount").value = "";
-        withdrawDestInput.value = "";
+        tbody.innerHTML = txs.map(tx => {
+          const isDep = tx.type === "deposit";
+          return `
+            <tr>
+              <td style="text-align:left;color:var(--muted)">${new Date(tx.created_at).toLocaleString()}</td>
+              <td class="${isDep ? "positive" : "negative"}"><strong>${tx.type.toUpperCase()}</strong></td>
+              <td>${tx.method}</td>
+              <td style="color:var(--muted);font-family:monospace;">${tx.reference}</td>
+              <td><span class="badge ${tx.status}">${tx.status}</span></td>
+              <td class="${isDep ? "positive" : "negative"}"><strong>${isDep ? "+" : "-"}${Northstar.money(tx.amount)}</strong></td>
+            </tr>`;
+        }).join("");
       }
-    });
 
-    Northstar.onUpdate(renderWallet);
-    renderWallet();
+      document.querySelectorAll(".preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.getElementById("depositAmount").value = btn.dataset.amt;
+        });
+      });
+
+      document.getElementById("depositForm").addEventListener("submit", e => {
+        e.preventDefault();
+        openServerPopup();
+      });
+
+      document.getElementById("withdrawForm").addEventListener("submit", e => {
+        e.preventDefault();
+        openServerPopup();
+      });
+
+      Northstar.onUpdate(renderWallet);
+      renderWallet();
+    })();
   </script>
 </body>
 </html>
