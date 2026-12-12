@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Service — Northstar</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      height: 360px;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #0e131b;
+    }
+    .msg-bubble {
+      max-width: 82%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .msg-agent {
+      align-self: flex-start;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #8b7cff, #6151e9);
+      color: #fff;
+    }
+    .msg-meta {
+      margin-top: 4px;
+      font-size: 10px;
+      opacity: 0.72;
+    }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .chat-form input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: var(--text);
+      background: #0e131b;
+      outline: none;
+    }
+    .chat-form input:focus { border-color: #7467de; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside id="sidebar"></aside>
+    <main>
+      <header id="topbar" class="topbar"></header>
+
+      <div class="two-col" style="margin-bottom:20px;">
+        <!-- BUILT-IN LIVE CHAT BOX -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Live Customer Service Chat</div>
+            <span class="subtitle positive">● Online · northstartrade12@gmail.com</span>
+          </div>
+          <div class="chat-box">
+            <div id="chatMessages" class="chat-messages"></div>
+            <form id="chatForm" class="chat-form">
+              <input id="chatInput" type="text" placeholder="Type your message to customer service…" required>
+              <button type="submit" class="btn-primary">Send</button>
+            </form>
+          </div>
+          <div style="padding:10px 14px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="subtitle" style="margin:0;">Direct Desk: northstartrade12@gmail.com</span>
+            <button type="button" id="emailChatBtn" class="mini-btn">Email Transcript</button>
+          </div>
+        </div>
+
+        <!-- BUILT-IN SUPPORT TICKET FORM -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">Create a Support Ticket</div>
+            <span class="subtitle">Saved to Account</span>
+          </div>
+          <form id="ticketForm" class="form-body">
+            <div class="form-group">
+              <label for="ticketTopic">Issue Category</label>
+              <select id="ticketTopic">
+                <option value="Deposit Connection Issue">Deposit Connection Issue</option>
+                <option value="Withdrawal Connection Issue">Withdrawal Connection Issue</option>
+                <option value="USDT Wallet / Network">USDT Wallet / Network</option>
+                <option value="Account / Trading Help">Account / Trading Help</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="ticketSubject">Subject</label>
+              <input id="ticketSubject" type="text" placeholder="e.g. Server connection error on withdrawal" required>
+            </div>
+            <div class="form-group">
+              <label for="ticketDetails">Message Details</label>
+              <input id="ticketDetails" type="text" placeholder="Include amount, wallet/method, and details…" required>
+            </div>
+            <button type="submit" class="btn-green">Submit Support Ticket</button>
+            <div id="ticketMsg" class="message" style="text-align:left;margin-top:0;"></div>
+          </form>
+        </div>
+      </div>
+
+      <!-- SAVED SUPPORT TICKETS TABLE -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title">Your Support Tickets</div>
+          <span class="subtitle">Customer Service Log</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>Date &amp; Time</th>
+                <th>Category</th>
+                <th>Subject &amp; Details</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="ticketsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    if (!Northstar.initSession()) throw new Error("Redirecting");
+    Northstar.renderShell("settings", "Customer Service", "Live chat and support tickets · northstartrade12@gmail.com");
+
+    const acct = Northstar.state.account;
+    if (!Array.isArray(acct.supportTickets)) acct.supportTickets = [];
+    if (!Array.isArray(acct.supportChat)) {
+      acct.supportChat = [
+        {
+          sender: "agent",
+          text: `Hello ${acct.fullName || "Trader"}, welcome to Northstar Customer Service. How can we assist you today?`,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        }
+      ];
+      Northstar.persistCurrentAccount();
+    }
+
+    function renderChat() {
+      const box = document.getElementById("chatMessages");
+      box.innerHTML = acct.supportChat.map(m => `
+        <div class="msg-bubble ${m.sender === "user" ? "msg-user" : "msg-agent"}">
+          <div>${m.text}</div>
+          <div class="msg-meta">${m.sender === "user" ? "You" : "Customer Service"} · ${m.time}</div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderTickets() {
+      const tbody = document.getElementById("ticketsBody");
+      if (!acct.supportTickets.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty">No support tickets submitted yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = acct.supportTickets.map(t => {
+        const mailHref = `mailto:northstartrade12@gmail.com?subject=${encodeURIComponent(`[${t.id}] ${t.topic} - ${t.subject}`)}&body=${encodeURIComponent(`Trader: ${acct.fullName}\nEmail: ${acct.email}\nTicket: ${t.id}\n\n${t.details}`)}`;
+        return `
+          <tr>
+            <td style="text-align:left;font-family:monospace;"><strong>${t.id}</strong></td>
+            <td style="color:var(--muted)">${new Date(t.created_at).toLocaleString()}</td>
+            <td>${t.topic}</td>
+            <td style="text-align:left;"><strong>${t.subject}</strong><div class="subtitle" style="margin-top:2px;">${t.details}</div></td>
+            <td><span class="badge completed">${t.status}</span></td>
+            <td><a href="${mailHref}" class="mini-btn">Email Desk</a></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("chatForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const nowTime = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      acct.supportChat.push({ sender: "user", text, time: nowTime });
+      acct.supportChat.push({
+        sender: "agent",
+        text: "Thank you for reaching out. Our support team at northstartrade12@gmail.com has logged your message and will respond shortly.",
+        time: nowTime
+      });
+      Northstar.persistCurrentAccount();
+      input.value = "";
+      renderChat();
+    });
+
+    document.getElementById("emailChatBtn").addEventListener("click", () => {
+      const transcript = acct.supportChat
+        .map(m => `[${m.time}] ${m.sender === "user" ? acct.fullName : "Support"}: ${m.text}`)
+        .join("\n");
+      const subject = encodeURIComponent(`Northstar Live Chat - ${acct.fullName || "Trader"}`);
+      const body = encodeURIComponent(`Trader Email: ${acct.email || "N/A"}\n\nChat Transcript:\n${transcript}`);
+      window.location.href = `mailto:northstartrade12@gmail.com?subject=${subject}&body=${body}`;
+    });
+
+    document.getElementById("ticketForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const topic = document.getElementById("ticketTopic").value;
+      const subject = document.getElementById("ticketSubject").value.trim();
+      const details = document.getElementById("ticketDetails").value.trim();
+      const msg = document.getElementById("ticketMsg");
+      if (!subject || !details) return;
+
+      const ticket = {
+        id: "TKT-" + Date.now().toString().slice(-6),
+        topic,
+        subject,
+        details,
+        status: "open",
+        created_at: new Date().toISOString()
+      };
+
+      acct.supportTickets.unshift(ticket);
+      Northstar.persistCurrentAccount();
+      renderTickets();
+
+      msg.textContent = `Ticket ${ticket.id} created and saved. You can also send it directly to northstartrade12@gmail.com below.`;
+      msg.className = "message positive";
+      document.getElementById("ticketSubject").value = "";
+      document.getElementById("ticketDetails").value = "";
+    });
+
+    renderChat();
+    renderTickets();
+  </script>
+</body>
+</html>
