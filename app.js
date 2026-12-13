@@ -1,492 +1,465 @@
-const Northstar = (() => {
+(() => {
   const DB_KEY = "northstar_accounts_db_v1";
-  const SESSION_KEY = "northstar_active_email_v1";
+  const SESSION_KEY = "northstar_active_session_v1";
+
+  const marketSingular = {
+    All: "Asset",
+    Stocks: "Stock",
+    Crypto: "Crypto",
+    Forex: "Forex Pair"
+  };
 
   const defaultAssets = [
-    { symbol: "NVDA", name: "NVIDIA", market: "Stocks", price: 875.28, change: 2.41, icon: "N", unit: "shares", color: "#78b944" },
-    { symbol: "AAPL", name: "Apple Inc.", market: "Stocks", price: 189.84, change: 0.82, icon: "A", unit: "shares", color: "#a9b3c3" },
-    { symbol: "TSLA", name: "Tesla, Inc.", market: "Stocks", price: 172.63, change: -1.36, icon: "T", unit: "shares", color: "#e65b5b" },
-    { symbol: "MSFT", name: "Microsoft", market: "Stocks", price: 425.22, change: 1.14, icon: "M", unit: "shares", color: "#51a5e8" },
-    { symbol: "AMZN", name: "Amazon.com", market: "Stocks", price: 186.40, change: 0.95, icon: "Z", unit: "shares", color: "#f59e0b" },
-    { symbol: "BTC", name: "Bitcoin", market: "Crypto", price: 67420.50, change: 3.18, icon: "₿", unit: "BTC", color: "#f2a93b", cgId: "bitcoin" },
-    { symbol: "ETH", name: "Ethereum", market: "Crypto", price: 3528.16, change: 1.75, icon: "◆", unit: "ETH", color: "#687de0", cgId: "ethereum" },
-    { symbol: "SOL", name: "Solana", market: "Crypto", price: 143.72, change: -2.08, icon: "S", unit: "SOL", color: "#8b72ef", cgId: "solana" },
-    { symbol: "EUR/USD", name: "Euro / US Dollar", market: "Forex", price: 1.0842, change: 0.24, icon: "€", unit: "EUR", color: "#567ddd", fxBase: "EUR", fxQuote: "USD" },
-    { symbol: "GBP/USD", name: "British Pound / US Dollar", market: "Forex", price: 1.2718, change: -0.11, icon: "£", unit: "GBP", color: "#a678db", fxBase: "GBP", fxQuote: "USD" },
-    { symbol: "USD/JPY", name: "US Dollar / Japanese Yen", market: "Forex", price: 156.72, change: 0.39, icon: "¥", unit: "USD", color: "#df6874", fxBase: "USD", fxQuote: "JPY" }
+    {
+      symbol: "NVDA",
+      name: "NVIDIA",
+      market: "Stocks",
+      unit: "shares",
+      icon: "N",
+      color: "#76b900",
+      price: 875.28,
+      change: 2.41,
+      series: []
+    },
+    {
+      symbol: "AAPL",
+      name: "Apple Inc.",
+      market: "Stocks",
+      unit: "shares",
+      icon: "A",
+      color: "#a3b1c6",
+      price: 228.64,
+      change: 0.86,
+      series: []
+    },
+    {
+      symbol: "MSFT",
+      name: "Microsoft",
+      market: "Stocks",
+      unit: "shares",
+      icon: "M",
+      color: "#4ea8de",
+      price: 432.15,
+      change: -0.42,
+      series: []
+    },
+    {
+      symbol: "SPY",
+      name: "S&P 500 ETF",
+      market: "Stocks",
+      unit: "shares",
+      icon: "S",
+      color: "#f59e0b",
+      price: 773.88,
+      change: 1.18,
+      series: []
+    },
+    {
+      symbol: "BTC",
+      name: "Bitcoin",
+      market: "Crypto",
+      unit: "BTC",
+      icon: "₿",
+      color: "#f7931a",
+      price: 94280.5,
+      change: 3.12,
+      series: []
+    },
+    {
+      symbol: "ETH",
+      name: "Ethereum",
+      market: "Crypto",
+      unit: "ETH",
+      icon: "Ξ",
+      color: "#8b7cff",
+      price: 3412.75,
+      change: 1.94,
+      series: []
+    },
+    {
+      symbol: "SOL",
+      name: "Solana",
+      market: "Crypto",
+      unit: "SOL",
+      icon: "◎",
+      color: "#38d399",
+      price: 198.4,
+      change: -1.25,
+      series: []
+    },
+    {
+      symbol: "EUR/USD",
+      name: "Euro / US Dollar",
+      market: "Forex",
+      unit: "units",
+      icon: "€",
+      color: "#38bdf8",
+      price: 1.0842,
+      change: 0.19,
+      series: []
+    },
+    {
+      symbol: "GBP/USD",
+      name: "British Pound / US Dollar",
+      market: "Forex",
+      unit: "units",
+      icon: "£",
+      color: "#c084fc",
+      price: 1.2715,
+      change: -0.14,
+      series: []
+    }
   ];
 
-  const marketSingular = { Stocks: "Stock", Crypto: "Crypto", Forex: "Forex" };
+  function generateSeries(basePrice, range = "1D") {
+    const count = range === "1D" ? 36 : range === "1W" ? 42 : range === "1M" ? 45 : 48;
+    const vol = basePrice < 5 ? 0.0025 : basePrice < 500 ? 0.008 : 0.012;
+    let current = Number(basePrice) || 100;
+    const points = [];
+    const now = new Date();
 
-  function buildPoints(prices, labels) {
-    return prices.map((price, idx) => ({
-      price: Number(price),
-      label: labels && labels[idx] ? labels[idx] : `#${idx + 1}`
-    }));
-  }
-
-  function generateSeries(basePrice, count = 48, range = "1W") {
-    const arr = [];
-    let p = basePrice * (0.97 + Math.random() * 0.04);
-    const vol = range === "1D" ? 0.004 : range === "1W" ? 0.01 : range === "1M" ? 0.025 : 0.06;
-    for (let i = 0; i < count - 1; i++) {
-      p *= 1 + (Math.random() - 0.495) * vol;
-      arr.push(p);
-    }
-    arr.push(basePrice);
-    const now = Date.now();
-    const stepMs = range === "1D" ? 15 * 60e3 : range === "1W" ? 3.5 * 3600e3 : range === "1M" ? 14 * 3600e3 : 7.5 * 86400e3;
-    const labels = arr.map((_, i) => {
-      const d = new Date(now - (arr.length - 1 - i) * stepMs);
-      return range === "1D"
+    for (let i = count - 1; i >= 0; i--) {
+      const stepFactor = (Math.random() - 0.48) * vol;
+      current = Math.max(0.0001, current * (1 + stepFactor));
+      const d = new Date(now.getTime() - i * (range === "1D" ? 15 * 60000 : 6 * 3600000));
+      const label = range === "1D"
         ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
         : d.toLocaleDateString([], { month: "short", day: "numeric" });
-    });
-    return buildPoints(arr, labels);
+      points.push({ label, price: current });
+    }
+    points[points.length - 1].price = Number(basePrice);
+    return points;
   }
 
+  defaultAssets.forEach(asset => {
+    asset.series = generateSeries(asset.price, "1D");
+  });
+
   function loadDB() {
-    try { return JSON.parse(localStorage.getItem(DB_KEY)) || {}; } catch (_) { return {}; }
+    try {
+      const raw = localStorage.getItem(DB_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_) {
+      return {};
+    }
   }
 
   function saveDB(db) {
-    try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {}
+    try {
+      localStorage.setItem(DB_KEY, JSON.stringify(db));
+      return true;
+    } catch (_) {
+      return false;
+    }
   }
 
-  const state = {
-    email: localStorage.getItem(SESSION_KEY) || null,
-    account: null,
-    assets: defaultAssets.map(a => ({ ...a, series: generateSeries(a.price, 48, "1W") }))
-  };
-
-  const listeners = new Set();
-  const onUpdate = fn => listeners.add(fn);
-  const notify = () => listeners.forEach(fn => fn());
-
-  const money = val => new Intl.NumberFormat("en-US", {
-    style: "currency", currency: "USD", maximumFractionDigits: 2
-  }).format(Number(val) || 0);
-
-  const formatPriceValue = (price, market) =>
-    market === "Forex" ? Number(price).toFixed(4) : money(price);
-
-  const formatPrice = asset => formatPriceValue(asset.price, asset.market);
-  const roundQty = q => Math.round(q * 1e8) / 1e8;
-
-  // 10-second entry delay gate before revealing page content
-  function initEntryDelay(seconds = 10) {
-    const totalSec = Math.max(1, Number(seconds) || 10);
-
-    if (!document.getElementById("northstarDelayStyle")) {
-      const style = document.createElement("style");
-      style.id = "northstarDelayStyle";
-      style.textContent = `
-        body.ns-delay-locked { overflow: hidden !important; }
-        #northstarEntryOverlay {
-          position: fixed;
-          inset: 0;
-          z-index: 10000;
-          display: grid;
-          place-items: center;
-          padding: 24px;
-          background: radial-gradient(circle at top, #171d2b 0%, #090c12 72%);
-          color: #eef2f7;
-          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-          transition: opacity 0.28s ease;
-        }
-        #northstarEntryOverlay.ns-fade-out {
-          opacity: 0;
-          pointer-events: none;
-        }
-        .ns-delay-card {
-          width: 100%;
-          max-width: 390px;
-          padding: 30px 24px;
-          border-radius: 16px;
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          background: rgba(18, 23, 33, 0.94);
-          box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
-          text-align: center;
-        }
-        .ns-delay-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 6px 12px;
-          border-radius: 999px;
-          background: rgba(139, 124, 255, 0.14);
-          color: #a99eff;
-          font-size: 12px;
-          font-weight: 600;
-          margin-bottom: 16px;
-        }
-        .ns-delay-spinner {
-          width: 44px;
-          height: 44px;
-          margin: 0 auto 14px;
-          border-radius: 50%;
-          border: 3px solid rgba(255, 255, 255, 0.12);
-          border-top-color: #8b7cff;
-          animation: nsSpin 0.9s linear infinite;
-        }
-        @keyframes nsSpin {
-          to { transform: rotate(360deg); }
-        }
-        .ns-delay-title {
-          margin: 0 0 8px;
-          font-size: 18px;
-          font-weight: 700;
-        }
-        .ns-delay-sub {
-          margin: 0 0 18px;
-          font-size: 13px;
-          color: #9aa7b8;
-          line-height: 1.5;
-        }
-        .ns-delay-count {
-          font-size: 28px;
-          font-weight: 800;
-          color: #ffffff;
-          letter-spacing: -0.02em;
-        }
-        .ns-delay-bar-wrap {
-          margin-top: 14px;
-          height: 6px;
-          width: 100%;
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.08);
-          overflow: hidden;
-        }
-        .ns-delay-bar {
-          height: 100%;
-          width: 0%;
-          background: linear-gradient(90deg, #8b7cff, #38d399);
-          transition: width 1s linear;
-        }
-      `;
-      document.head.appendChild(style);
-    }
-
-    document.body.classList.add("ns-delay-locked");
-
-    let overlay = document.getElementById("northstarEntryOverlay");
-    if (!overlay) {
-      overlay = document.createElement("div");
-      overlay.id = "northstarEntryOverlay";
-      overlay.innerHTML = `
-        <div class="ns-delay-card">
-          <div class="ns-delay-badge">↗ Northstar · Preparing Page</div>
-          <div class="ns-delay-spinner"></div>
-          <h2 class="ns-delay-title">Please wait before entering</h2>
-          <p class="ns-delay-sub">Initializing market session and security checks…</p>
-          <div id="nsCountdownText" class="ns-delay-count">${totalSec}s</div>
-          <div class="ns-delay-bar-wrap">
-            <div id="nsProgressBar" class="ns-delay-bar"></div>
-          </div>
-        </div>
-      `;
-      document.body.appendChild(overlay);
-    }
-
-    return new Promise(resolve => {
-      let remaining = totalSec;
-      const countEl = document.getElementById("nsCountdownText");
-      const barEl = document.getElementById("nsProgressBar");
-
-      if (countEl) countEl.textContent = `${remaining}s`;
-      if (barEl) barEl.style.width = "0%";
-
-      const timer = setInterval(() => {
-        remaining -= 1;
-        const elapsedPct = Math.min(100, Math.round(((totalSec - Math.max(0, remaining)) / totalSec) * 100));
-        if (countEl) countEl.textContent = `${Math.max(0, remaining)}s`;
-        if (barEl) barEl.style.width = `${elapsedPct}%`;
-
-        if (remaining <= 0) {
-          clearInterval(timer);
-          overlay.classList.add("ns-fade-out");
-          setTimeout(() => {
-            overlay.remove();
-            document.body.classList.remove("ns-delay-locked");
-            resolve();
-          }, 280);
-        }
-      }, 1000);
-    });
-  }
-
-  function persistCurrentAccount() {
-    if (!state.email || !state.account) return;
-    const db = loadDB();
-    db[state.email] = state.account;
-    saveDB(db);
-    notify();
-  }
-
-  function registerAccount(fullName, email, password) {
-    const cleanEmail = email.trim().toLowerCase();
-    if (!cleanEmail || !password || password.length < 4) {
-      return { ok: false, msg: "Enter a valid email and password (min 4 characters)." };
-    }
-    const db = loadDB();
-    if (db[cleanEmail]) {
-      return { ok: false, msg: "An account with this email already exists. Please sign in." };
-    }
-    db[cleanEmail] = {
-      fullName: fullName.trim() || cleanEmail.split("@")[0],
-      email: cleanEmail,
-      password,
+  function createEmptyAccount(fullName, email, password) {
+    return {
+      fullName: String(fullName || "Trader").trim(),
+      email: String(email || "").trim().toLowerCase(),
+      password: String(password || ""),
       balance: 0,
       positions: {},
       trades: [],
       transactions: [],
+      dob: "",
+      ageAtSignup: null,
+      idCardVerified: false,
+      idCardFileName: "",
+      idCardImage: "",
+      faceVerified: false,
+      faceImage: "",
+      verifiedAt: "",
       createdAt: new Date().toISOString()
     };
+  }
+
+  const state = {
+    email: null,
+    account: null,
+    assets: defaultAssets
+  };
+
+  const listeners = new Set();
+
+  function notify() {
+    listeners.forEach(fn => {
+      try {
+        fn(state);
+      } catch (_) {}
+    });
+  }
+
+  function onUpdate(fn) {
+    listeners.add(fn);
+    return () => listeners.delete(fn);
+  }
+
+  function persistCurrentAccount() {
+    if (!state.email || !state.account) return false;
+    const db = loadDB();
+    db[state.email] = state.account;
+    const ok = saveDB(db);
+    notify();
+    return ok;
+  }
+
+  function registerAccount(fullName, email, password) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const cleanName = String(fullName || "").trim();
+    if (!cleanName) return { ok: false, msg: "Full name is required." };
+    if (!cleanEmail || !cleanEmail.includes("@")) return { ok: false, msg: "Valid email is required." };
+    if (!password || password.length < 8) return { ok: false, msg: "Password must be at least 8 characters." };
+
+    const db = loadDB();
+    if (db[cleanEmail]) {
+      return { ok: false, msg: "An account with this email already exists. Please sign in." };
+    }
+
+    const acct = createEmptyAccount(cleanName, cleanEmail, password);
+    db[cleanEmail] = acct;
     saveDB(db);
+
     localStorage.setItem(SESSION_KEY, cleanEmail);
     state.email = cleanEmail;
-    state.account = db[cleanEmail];
-    return { ok: true };
+    state.account = acct;
+    notify();
+    return { ok: true, msg: "Account created." };
   }
 
   function loginAccount(email, password) {
-    const cleanEmail = email.trim().toLowerCase();
+    const cleanEmail = String(email || "").trim().toLowerCase();
     const db = loadDB();
-    const user = db[cleanEmail];
-    if (!user) return { ok: false, msg: "No account found with that email. Click Create Account first." };
-    if (user.password !== password) return { ok: false, msg: "Incorrect password." };
+    const acct = db[cleanEmail];
+    if (!acct) {
+      return { ok: false, msg: "No account found with that email." };
+    }
+    if (acct.password !== password) {
+      return { ok: false, msg: "Incorrect password." };
+    }
+    if (!acct.positions) acct.positions = {};
+    if (!Array.isArray(acct.trades)) acct.trades = [];
+    if (!Array.isArray(acct.transactions)) acct.transactions = [];
 
     localStorage.setItem(SESSION_KEY, cleanEmail);
     state.email = cleanEmail;
-    state.account = user;
-    return { ok: true };
+    state.account = acct;
+    notify();
+    return { ok: true, msg: "Signed in." };
   }
 
   function logout() {
     localStorage.removeItem(SESSION_KEY);
+    state.email = null;
+    state.account = null;
     window.location.href = "index.html";
   }
 
-  async function syncLiveCryptoPrices() {
-    try {
-      const res = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true");
-      if (!res.ok) return;
-      const data = await res.json();
-      const map = { BTC: data.bitcoin, ETH: data.ethereum, SOL: data.solana };
-      Object.entries(map).forEach(([sym, info]) => {
-        const asset = state.assets.find(a => a.symbol === sym);
-        if (asset && info?.usd) {
-          asset.price = info.usd;
-          asset.change = Number((info.usd_24h_change || 0).toFixed(2));
-          asset.series.push({
-            price: asset.price,
-            label: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          });
-          if (asset.series.length > 60) asset.series.shift();
-        }
-      });
-      notify();
-    } catch (_) {}
-  }
-
-  async function loadAssetChart(asset, range = "1W") {
-    if (!asset) return [];
-    const daysMap = { "1D": "1", "1W": "7", "1M": "30", "1Y": "365" };
-
-    if (asset.cgId) {
-      try {
-        const days = daysMap[range] || "7";
-        const res = await fetch(`https://api.coingecko.com/api/v3/coins/${asset.cgId}/market_chart?vs_currency=usd&days=${days}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.prices) && data.prices.length > 1) {
-            const raw = data.prices.slice(-60);
-            const pts = raw.map(([ts, price]) => {
-              const d = new Date(ts);
-              const label = range === "1D"
-                ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-                : d.toLocaleDateString([], { month: "short", day: "numeric" });
-              return { price: Number(price), label };
-            });
-            pts[pts.length - 1].price = asset.price;
-            asset.series = pts;
-            return pts;
-          }
-        }
-      } catch (_) {}
-    }
-
-    if (asset.fxBase && asset.fxQuote) {
-      try {
-        const daysBack = range === "1D" ? 3 : range === "1W" ? 7 : range === "1M" ? 30 : 365;
-        const start = new Date(Date.now() - daysBack * 86400e3).toISOString().slice(0, 10);
-        const res = await fetch(`https://api.frankfurter.dev/v1/${start}..?base=${asset.fxBase}&symbols=${asset.fxQuote}`);
-        if (res.ok) {
-          const data = await res.json();
-          if (data.rates) {
-            const dates = Object.keys(data.rates).sort();
-            const pts = dates.map(dt => ({
-              price: Number(data.rates[dt][asset.fxQuote]),
-              label: new Date(dt + "T00:00:00").toLocaleDateString([], { month: "short", day: "numeric" })
-            }));
-            if (pts.length > 1) {
-              asset.price = pts[pts.length - 1].price;
-              asset.series = pts;
-              return pts;
-            }
-          }
-        }
-      } catch (_) {}
-    }
-
-    const pts = generateSeries(asset.price, 48, range);
-    asset.series = pts;
-    return pts;
-  }
-
-  function startLiveTicker() {
-    syncLiveCryptoPrices();
-    setInterval(syncLiveCryptoPrices, 30000);
-    setInterval(() => {
-      state.assets.forEach(a => {
-        const drift = (Math.random() - 0.495) * (a.market === "Forex" ? 0.0008 : 0.0022);
-        a.price = Math.max(a.market === "Forex" ? 0.0001 : 0.01, a.price * (1 + drift));
-        a.series.push({
-          price: a.price,
-          label: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })
-        });
-        if (a.series.length > 60) a.series.shift();
-      });
-      notify();
-    }, 2500);
-  }
-
   function initSession() {
-    if (!state.email) {
-      window.location.href = "index.html";
-      return false;
-    }
+    const activeEmail = localStorage.getItem(SESSION_KEY);
     const db = loadDB();
-    if (!db[state.email]) {
-      localStorage.removeItem(SESSION_KEY);
+    if (!activeEmail || !db[activeEmail]) {
       window.location.href = "index.html";
       return false;
     }
-    state.account = db[state.email];
-    startLiveTicker();
+    const acct = db[activeEmail];
+    if (!acct.positions) acct.positions = {};
+    if (!Array.isArray(acct.trades)) acct.trades = [];
+    if (!Array.isArray(acct.transactions)) acct.transactions = [];
+    state.email = activeEmail;
+    state.account = acct;
     return true;
   }
 
-  function getMetrics() {
-    let invested = 0;
-    let totalCost = 0;
-    let openCount = 0;
-
-    Object.entries(state.account.positions).forEach(([symbol, pos]) => {
-      const asset = state.assets.find(a => a.symbol === symbol);
-      if (asset && pos.qty > 0) {
-        invested += asset.price * pos.qty;
-        totalCost += pos.avgCost * pos.qty;
-        openCount++;
-      }
-    });
-
-    const cash = Number(state.account.balance) || 0;
-    const totalAccount = cash + invested;
-    const unrealized = invested - totalCost;
-    const totalDeposited = state.account.transactions
-      .filter(t => t.type === "deposit")
-      .reduce((s, t) => s + Number(t.amount), 0);
-
-    return { cash, invested, totalCost, openCount, totalAccount, unrealized, totalDeposited };
+  async function initEntryDelay(seconds = 10) {
+    const waitMs = Math.max(0, Number(seconds) || 0) * 1000;
+    if (!waitMs) return;
+    await new Promise(resolve => setTimeout(resolve, waitMs));
   }
 
-  function depositFunds(amount, method) {
-    const val = Math.round(Number(amount) * 100) / 100;
-    if (!Number.isFinite(val) || val <= 0) return { ok: false, msg: "Enter a valid deposit amount." };
-
-    state.account.balance = Math.round(((Number(state.account.balance) || 0) + val) * 100) / 100;
-    state.account.transactions.unshift({
-      type: "deposit",
-      method,
-      reference: `DEP-${Date.now().toString().slice(-8)}`,
-      amount: val,
-      status: "completed",
-      created_at: new Date().toISOString()
+  function money(value) {
+    const num = Number(value) || 0;
+    return num.toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
     });
-
-    persistCurrentAccount();
-    return { ok: true, msg: `Deposited ${money(val)} into your trading balance.` };
   }
 
-  function withdrawFunds(amount, method, destination) {
-    const val = Math.round(Number(amount) * 100) / 100;
-    const currentBal = Number(state.account.balance) || 0;
-    if (!Number.isFinite(val) || val <= 0) return { ok: false, msg: "Enter a valid withdrawal amount." };
-    if (val > currentBal) return { ok: false, msg: "Insufficient available cash balance." };
-    if (!destination.trim()) return { ok: false, msg: "Enter your bank account or wallet destination." };
+  function formatPriceValue(value, market = "Stocks") {
+    const num = Number(value) || 0;
+    if (market === "Forex") {
+      return num.toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4
+      });
+    }
+    return money(num);
+  }
 
-    state.account.balance = Math.round((currentBal - val) * 100) / 100;
-    state.account.transactions.unshift({
-      type: "withdrawal",
-      method: `${method} (${destination.trim()})`,
-      reference: `WDR-${Date.now().toString().slice(-8)}`,
-      amount: val,
-      status: "completed",
-      created_at: new Date().toISOString()
-    });
+  function formatPrice(asset) {
+    if (!asset) return "$0.00";
+    return formatPriceValue(asset.price, asset.market);
+  }
 
-    persistCurrentAccount();
-    return { ok: true, msg: `Withdrawal of ${money(val)} completed.` };
+  async function loadAssetChart(asset, range = "1D") {
+    if (!asset) return;
+    asset.series = generateSeries(asset.price, range);
+    notify();
   }
 
   function executeTrade(symbol, side, rawQty) {
+    if (!state.account) return { ok: false, msg: "Sign in first." };
     const asset = state.assets.find(a => a.symbol === symbol);
-    const quantity = roundQty(Number(rawQty));
     if (!asset) return { ok: false, msg: "Asset not found." };
-    if (!Number.isFinite(quantity) || quantity <= 0) return { ok: false, msg: "Enter a quantity greater than zero." };
 
-    const total = Math.round(quantity * asset.price * 100) / 100;
-    const currentBal = Number(state.account.balance) || 0;
-    const existing = state.account.positions[symbol] || { qty: 0, avgCost: 0 };
+    const qty = Number(rawQty);
+    if (!Number.isFinite(qty) || qty <= 0) {
+      return { ok: false, msg: "Enter a quantity greater than zero." };
+    }
+
+    const total = Math.round(qty * asset.price * 100) / 100;
+    const cash = Math.round((Number(state.account.balance) || 0) * 100) / 100;
+    const existing = state.account.positions[asset.symbol] || { qty: 0, avgPrice: asset.price };
 
     if (side === "buy") {
-      if (total > currentBal) return { ok: false, msg: "Insufficient balance. Deposit funds first." };
-      const newQty = roundQty(existing.qty + quantity);
-      const newAvgCost = ((existing.qty * existing.avgCost) + (quantity * asset.price)) / newQty;
-      state.account.balance = Math.round((currentBal - total) * 100) / 100;
-      state.account.positions[symbol] = { qty: newQty, avgCost: newAvgCost };
+      if (total > cash + 0.0001) {
+        return { ok: false, msg: `Insufficient balance (${money(cash)} available).` };
+      }
+      const prevQty = Number(existing.qty) || 0;
+      const newQty = Math.round((prevQty + qty) * 1000000) / 1000000;
+      const newAvg = newQty > 0
+        ? ((prevQty * (Number(existing.avgPrice) || asset.price)) + total) / newQty
+        : asset.price;
+
+      state.account.balance = Math.max(0, Math.round((cash - total) * 100) / 100);
+      state.account.positions[asset.symbol] = { qty: newQty, avgPrice: newAvg };
+    } else if (side === "sell") {
+      const held = Number(existing.qty) || 0;
+      if (qty > held + 1e-8) {
+        return { ok: false, msg: `You only hold ${held} ${asset.unit} of ${asset.symbol}.` };
+      }
+      const remQty = Math.max(0, Math.round((held - qty) * 1000000) / 1000000);
+      state.account.balance = Math.round((cash + total) * 100) / 100;
+      if (remQty === 0) {
+        delete state.account.positions[asset.symbol];
+      } else {
+        state.account.positions[asset.symbol] = { qty: remQty, avgPrice: existing.avgPrice || asset.price };
+      }
     } else {
-      if (quantity > existing.qty + 1e-8) return { ok: false, msg: `You only hold ${existing.qty} ${asset.unit}.` };
-      const sellQty = Math.min(quantity, existing.qty);
-      const proceeds = Math.round(sellQty * asset.price * 100) / 100;
-      state.account.balance = Math.round((currentBal + proceeds) * 100) / 100;
-      const remaining = roundQty(existing.qty - sellQty);
-      if (remaining <= 1e-8) delete state.account.positions[symbol];
-      else state.account.positions[symbol] = { qty: remaining, avgCost: existing.avgCost };
+      return { ok: false, msg: "Invalid trade side." };
     }
 
     state.account.trades.unshift({
-      side,
-      symbol,
+      id: `TRD-${Date.now().toString().slice(-8)}`,
+      symbol: asset.symbol,
+      name: asset.name,
       market: asset.market,
-      quantity,
       unit: asset.unit,
+      side,
+      quantity: qty,
       exec_price: asset.price,
       total,
       created_at: new Date().toISOString()
     });
 
     persistCurrentAccount();
-    return { ok: true, msg: `${side.toUpperCase()} ${quantity} ${symbol} saved to permanent history.` };
+    return {
+      ok: true,
+      msg: `${side === "buy" ? "Bought" : "Sold"} ${qty} ${asset.unit} of ${asset.symbol} for ${money(total)}.`
+    };
+  }
+
+  function creditAccount(email, amount, note = "Customer Service Credit") {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    const val = Math.round(Number(amount) * 100) / 100;
+    if (!cleanEmail || !Number.isFinite(val) || val <= 0) {
+      return { ok: false, msg: "Provide a valid email and positive amount." };
+    }
+    const db = loadDB();
+    const user = db[cleanEmail];
+    if (!user) {
+      return { ok: false, msg: "No account found for that email in this browser." };
+    }
+    user.balance = Math.round(((Number(user.balance) || 0) + val) * 100) / 100;
+    user.transactions = Array.isArray(user.transactions) ? user.transactions : [];
+    user.transactions.unshift({
+      type: "deposit",
+      method: note,
+      reference: `CS-${Date.now().toString().slice(-8)}`,
+      amount: val,
+      status: "completed",
+      created_at: new Date().toISOString()
+    });
+    saveDB(db);
+    if (state.email === cleanEmail) {
+      state.account = user;
+      notify();
+    }
+    return { ok: true, msg: `Credited ${money(val)} to ${cleanEmail}.`, balance: user.balance };
+  }
+
+  function computePortfolioStats() {
+    const cash = Number(state.account?.balance) || 0;
+    const positions = state.account?.positions || {};
+    let holdingsValue = 0;
+    let positionCount = 0;
+
+    Object.entries(positions).forEach(([symbol, pos]) => {
+      const qty = Number(pos?.qty) || 0;
+      if (qty > 0) {
+        positionCount++;
+        const asset = state.assets.find(a => a.symbol === symbol);
+        holdingsValue += qty * (asset ? asset.price : Number(pos?.avgPrice) || 0);
+      }
+    });
+
+    const totalEquity = cash + holdingsValue;
+    return { cash, holdingsValue, totalEquity, positionCount };
+  }
+
+  function renderSummaryCards() {
+    const el = document.getElementById("summaryGrid");
+    if (!el || !state.account) return;
+    const stats = computePortfolioStats();
+    const tradeCount = (state.account.trades || []).length;
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="card-label">Total Equity</div>
+        <div class="card-value">${money(stats.totalEquity)}</div>
+        <div class="card-foot">Cash + open positions</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Available Cash</div>
+        <div class="card-value">${money(stats.cash)}</div>
+        <div class="card-foot"><a href="wallet.html" style="color:var(--accent);font-weight:700;">Deposit or withdraw →</a></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Open Holdings</div>
+        <div class="card-value">${money(stats.holdingsValue)}</div>
+        <div class="card-foot">${stats.positionCount} active position${stats.positionCount === 1 ? "" : "s"}</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Executed Trades</div>
+        <div class="card-value">${tradeCount}</div>
+        <div class="card-foot">Permanent ledger entries</div>
+      </div>
+    `;
   }
 
   function exportAccountBackup() {
-    const blob = new Blob([JSON.stringify(state.account, null, 2)], { type: "application/json" });
+    if (!state.account) return;
+    const payload = JSON.stringify(state.account, null, 2);
+    const blob = new Blob([payload], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `northstar-backup-${state.account.email}.json`;
+    a.download = `northstar-backup-${state.account.email || "account"}.json`;
     a.click();
     URL.revokeObjectURL(url);
   }
@@ -494,121 +467,115 @@ const Northstar = (() => {
   function importAccountBackup(jsonText) {
     try {
       const parsed = JSON.parse(jsonText);
-      if (!parsed.email || typeof parsed.balance !== "number" || !Array.isArray(parsed.trades)) {
-        return { ok: false, msg: "Invalid Northstar backup file." };
+      if (!parsed || typeof parsed !== "object" || !parsed.email) {
+        return { ok: false, msg: "Invalid backup file format." };
       }
+      const cleanEmail = String(parsed.email).trim().toLowerCase();
       const db = loadDB();
-      db[parsed.email] = parsed;
+      db[cleanEmail] = {
+        ...createEmptyAccount(parsed.fullName || "Trader", cleanEmail, parsed.password || ""),
+        ...parsed,
+        email: cleanEmail
+      };
       saveDB(db);
-      localStorage.setItem(SESSION_KEY, parsed.email);
-      state.email = parsed.email;
-      state.account = parsed;
+      localStorage.setItem(SESSION_KEY, cleanEmail);
+      state.email = cleanEmail;
+      state.account = db[cleanEmail];
       notify();
-      return { ok: true, msg: "Account restored successfully." };
+      return { ok: true, msg: `Restored account for ${cleanEmail}.` };
     } catch (_) {
-      return { ok: false, msg: "Could not read backup file." };
+      return { ok: false, msg: "Could not parse backup file." };
     }
   }
 
-  function renderShell(activePage, pageTitle, pageSubtitle) {
-    const navItems = [
-      { id: "dashboard", href: "dashboard.html", icon: "▦", label: "Overview" },
-      { id: "wallet", href: "wallet.html", icon: "◈", label: "Deposit & Withdraw" },
-      { id: "markets", href: "markets.html", icon: "◉", label: "Markets" },
-      { id: "portfolio", href: "portfolio.html", icon: "▤", label: "Portfolio" },
-      { id: "activity", href: "activity.html", icon: "◷", label: "Trade History" },
-      { section: "Workspace" },
-      { id: "settings", href: "settings.html", icon: "⚙", label: "Account Settings" }
-    ];
+  function renderShell(activePage, headingTitle, headingSubtitle) {
+    const sidebar = document.getElementById("sidebar");
+    const topbar = document.getElementById("topbar");
+    const acct = state.account || { fullName: "Trader", email: "" };
+    const initial = (acct.fullName || "T").trim().charAt(0).toUpperCase();
 
-    const name = state.account.fullName || "Trader";
-    const firstName = name.split(" ")[0];
-
-    document.getElementById("sidebar").innerHTML = `
-      <a href="dashboard.html" class="brand">
-        <span class="brand-mark">↗</span>
-        <span class="brand-name">northstar</span>
-      </a>
-      ${navItems.map(item => item.section
-        ? `<div class="section-label">${item.section}</div>`
-        : `<a href="${item.href}" class="nav-item ${activePage === item.id ? "active" : ""}">
-             <span class="nav-icon">${item.icon}</span>
-             <span class="nav-text">${item.label}</span>
-           </a>`
-      ).join("")}
-      <div class="side-note">
-        <div class="live-pill"><span class="live-dot"></span><span>Live Market Feed</span></div>
-        All deposits, withdrawals &amp; trades are saved permanently.
-      </div>`;
-
-    document.getElementById("topbar").innerHTML = `
-      <div>
-        <h1>${pageTitle || `Welcome back, ${firstName}`}</h1>
-        <div class="subtitle">${pageSubtitle}</div>
-      </div>
-      <div class="topbar-right">
-        <a href="wallet.html" class="btn-outline">+ Deposit</a>
-        <div class="profile">
-          <span class="avatar">${firstName[0].toUpperCase()}</span>
-          <span class="profile-name">${name}</span>
+    if (sidebar) {
+      sidebar.innerHTML = `
+        <div class="brand">
+          <img src="northstar-logo.png" alt="NorthStar Traders" style="width:28px;height:28px;border-radius:7px;object-fit:cover;">
+          <span>northstar</span>
         </div>
-        <button id="logoutBtn" class="btn-outline">Sign out</button>
-      </div>`;
+        <div class="section-label">Menu</div>
+        <a href="dashboard.html" class="nav-item ${activePage === "dashboard" ? "active" : ""}">Overview</a>
+        <a href="wallet.html" class="nav-item ${activePage === "wallet" ? "active" : ""}">Deposit &amp; Withdraw</a>
+        <a href="activity.html" class="nav-item ${activePage === "activity" ? "active" : ""}">Trade &amp; Wallet History</a>
+        <a href="settings.html" class="nav-item ${activePage === "settings" ? "active" : ""}">Settings</a>
+        <div class="side-note">
+          <div class="live-pill"><span class="live-dot"></span>Terminal Active</div>
+          <div>${acct.email || "Signed in trader"}</div>
+        </div>
+      `;
+    }
 
-    document.getElementById("logoutBtn").addEventListener("click", logout);
+    if (topbar) {
+      const titleText = headingTitle || `Welcome back, ${acct.fullName || "Trader"}`;
+      topbar.innerHTML = `
+        <div>
+          <h1>${titleText}</h1>
+          <div class="subtitle">${headingSubtitle || ""}</div>
+        </div>
+        <div class="topbar-right">
+          <div class="profile">
+            <span class="avatar">${initial}</span>
+            <span>${acct.fullName || "Trader"}</span>
+          </div>
+          <button type="button" id="topSignOutBtn" class="btn-outline">Sign out</button>
+        </div>
+      `;
+
+      const topSignOutBtn = document.getElementById("topSignOutBtn");
+      if (topSignOutBtn) {
+        topSignOutBtn.addEventListener("click", () => {
+          if (window.confirm("Do you want to sign out?")) {
+            logout();
+          }
+        });
+      }
+    }
   }
 
-  function renderSummaryCards(containerId = "summaryGrid") {
-    const el = document.getElementById(containerId);
-    if (!el) return;
-    const m = getMetrics();
-    const pnlCls = m.unrealized > 0 ? "positive" : m.unrealized < 0 ? "negative" : "";
+  // Light periodic price tick for live feel
+  setInterval(() => {
+    if (!state.assets.length) return;
+    state.assets.forEach(asset => {
+      const deltaPct = (Math.random() - 0.5) * 0.002;
+      asset.price = Math.max(0.0001, asset.price * (1 + deltaPct));
+      asset.change = Math.round((asset.change + deltaPct * 100) * 100) / 100;
+      if (Array.isArray(asset.series) && asset.series.length) {
+        const nowLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        asset.series.push({ label: nowLabel, price: asset.price });
+        if (asset.series.length > 60) asset.series.shift();
+      }
+    });
+    if (state.account) {
+      notify();
+    }
+  }, 5000);
 
-    el.innerHTML = `
-      <div class="card">
-        <div class="card-label">Total account value</div>
-        <div class="card-value">${money(m.totalAccount)}</div>
-        <div class="card-foot">Cash + open positions</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Available cash</div>
-        <div class="card-value">${money(m.cash)}</div>
-        <div class="card-foot"><a href="wallet.html" class="positive">Deposit or withdraw →</a></div>
-      </div>
-      <div class="card">
-        <div class="card-label">Unrealized P&amp;L</div>
-        <div class="card-value ${pnlCls}">${m.unrealized >= 0 ? "+" : ""}${money(m.unrealized)}</div>
-        <div class="card-foot">Open holdings gain/loss</div>
-      </div>
-      <div class="card">
-        <div class="card-label">Total deposited</div>
-        <div class="card-value">${money(m.totalDeposited)}</div>
-        <div class="card-foot">${m.openCount} active position${m.openCount === 1 ? "" : "s"}</div>
-      </div>`;
-  }
-
-  return {
+  window.Northstar = {
     state,
     marketSingular,
-    generateSeries,
-    money,
-    formatPrice,
-    formatPriceValue,
+    onUpdate,
     initEntryDelay,
+    initSession,
     registerAccount,
     loginAccount,
     logout,
-    initSession,
-    loadAssetChart,
     persistCurrentAccount,
-    getMetrics,
-    depositFunds,
-    withdrawFunds,
+    creditAccount,
     executeTrade,
+    loadAssetChart,
+    renderSummaryCards,
+    renderShell,
     exportAccountBackup,
     importAccountBackup,
-    renderShell,
-    renderSummaryCards,
-    onUpdate
+    formatPrice,
+    formatPriceValue,
+    money
   };
 })();
