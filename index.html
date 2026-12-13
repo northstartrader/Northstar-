@@ -1,694 +1,917 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In — Northstar</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northstar Traders — Client Portal</title>
   <style>
-    .hero-logo-wrap {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 14px;
+    :root {
+      --bg: #0b0f17;
+      --card: #121826;
+      --card-2: #182134;
+      --border: #253047;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
     }
-    .hero-logo-img {
-      width: 92px;
-      height: 92px;
-      border-radius: 20px;
-      object-fit: cover;
-      border: 1px solid rgba(139, 124, 255, 0.35);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-      display: block;
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+    .hidden { display: none !important; }
+
+    /* Layout & Containers */
+    .container { max-width: 1120px; margin: 0 auto; padding: 20px; }
+    .auth-wrapper { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; }
+    .auth-card { width: 100%; max-width: 430px; }
+
+    /* Typography */
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 1.25rem; letter-spacing: 0.3px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    h1, h2, h3 { font-weight: 600; }
+    .muted { color: var(--muted); font-size: 0.9rem; }
+    .small { font-size: 0.8rem; }
+
+    /* Forms & Buttons */
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input, select {
+      width: 100%; padding: 11px 13px; border-radius: 9px;
+      border: 1px solid var(--border); background: var(--card-2);
+      color: var(--text); font-size: 0.95rem; outline: none;
     }
-    .pw-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
+    input:focus, select:focus { border-color: var(--accent); }
+
+    button {
+      cursor: pointer; border: none; border-radius: 9px; padding: 11px 16px;
+      font-weight: 600; font-size: 0.95rem; transition: 0.15s ease;
     }
-    .pw-wrap input {
-      width: 100%;
-      padding-right: 38px;
+    .btn-primary { background: var(--accent); color: #fff; width: 100%; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--muted); }
+    .btn-green { background: var(--green); color: #052e16; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-sm { padding: 7px 12px; font-size: 0.85rem; width: auto; }
+
+    /* Alerts & Badges */
+    .alert { padding: 11px 14px; border-radius: 9px; font-size: 0.88rem; margin-bottom: 14px; }
+    .alert-error { background: rgba(239, 68, 68, 0.14); border: 1px solid rgba(239, 68, 68, 0.4); color: #fca5a5; }
+    .alert-success { background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.75rem; font-weight: 600; }
+    .badge-green { background: rgba(16, 185, 129, 0.18); color: var(--green); }
+    .badge-amber { background: rgba(245, 158, 11, 0.18); color: var(--amber); }
+
+    /* Topbar & Navigation */
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 18px; border-bottom: 1px solid var(--border); margin-bottom: 22px;
     }
-    .eye-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 4px;
-      display: grid;
-      place-items: center;
-      border-radius: 6px;
-    }
-    .eye-btn:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.06);
-    }
-    .pw-rules {
-      margin-top: 8px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px 10px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .pw-rule.met {
-      color: var(--green);
-      font-weight: 600;
-    }
-    .verify-box {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: #0e131b;
-    }
-    .verify-title {
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-    .verify-help {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 10px;
-      line-height: 1.45;
-    }
-    .id-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #090c11;
-      border: 1px solid #202733;
-      display: grid;
-      place-items: center;
-      margin-top: 8px;
-    }
-    .id-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .face-circle-wrap {
-      display: grid;
-      place-items: center;
-      margin: 8px 0 12px;
-    }
-    .face-circle-frame {
-      position: relative;
-      width: 176px;
-      height: 176px;
-      border-radius: 50%;
-      overflow: hidden;
-      background: #090c11;
-      border: 2px solid var(--accent);
-      display: grid;
-      place-items: center;
-    }
-    .face-circle-frame.spinning {
-      animation: faceCircleTurn 2.2s linear infinite;
-    }
-    @keyframes faceCircleTurn {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .face-circle-frame video,
-    .face-circle-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .cam-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .cam-status {
-      margin-top: 8px;
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
-    }
-    .step-pill {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(139, 124, 255, 0.16);
-      color: #b4a9ff;
-      font-size: 11px;
-      font-weight: 700;
-      margin-bottom: 10px;
-    }
+    .nav-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); padding: 9px 15px; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Grids & Tables */
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .stat-value { font-size: 1.7rem; font-weight: 700; margin-top: 6px; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 500; font-size: 0.82rem; }
+    .text-green { color: var(--green); }
+    .text-red { color: var(--red); }
   </style>
 </head>
-<body class="auth-body">
-  <div class="auth-card">
-    <div class="hero-logo-wrap">
-      <img src="northstar-logo.png" alt="NorthStar Traders" class="hero-logo-img">
-    </div>
+<body>
 
-    <div class="auth-header">
-      <div class="brand"><span class="brand-mark">↗</span><span>northstar</span></div>
-      <h1 id="authTitle">Create your trading account</h1>
-      <div class="subtitle" id="authSubtitle">Enter your details to begin account registration.</div>
-    </div>
-
-    <div class="auth-tabs" id="authTabs">
-      <button type="button" id="signupModeBtn" class="active">Create Account</button>
-      <button type="button" id="loginModeBtn">Sign In</button>
-    </div>
-
-    <!-- STEP 1: ACCOUNT DETAILS & SIGN IN -->
-    <form id="authForm" class="form-body" style="padding:0;">
-      <div class="form-group" id="nameGroup">
-        <label for="fullNameInput">Full Name</label>
-        <input id="fullNameInput" type="text" placeholder="Alex Morgan" required>
+  <!-- ================= AUTH VIEW ================= -->
+  <div id="auth-view" class="auth-wrapper">
+    <div class="card auth-card">
+      <div class="brand" style="margin-bottom: 8px;">
+        <span class="brand-dot"></span>
+        <span>Northstar Traders</span>
       </div>
+      <p class="muted" style="margin-bottom: 20px;">Sign in or create an account with your email verification code.</p>
 
-      <div class="form-group" id="dobGroup">
-        <label for="dobInput">Date of Birth (Must be 18+)</label>
-        <input id="dobInput" type="date" required>
-      </div>
+      <div id="auth-alert" class="alert hidden"></div>
 
-      <div class="form-group">
-        <label for="emailInput">Email Address</label>
-        <input id="emailInput" type="email" placeholder="you@example.com" required>
-      </div>
+      <!-- Step 1: Enter Email & Optional Signup Info -->
+      <form id="email-step-form">
+        <div class="form-group">
+          <label for="auth-email">Email Address</label>
+          <input type="email" id="auth-email" placeholder="you@example.com" required />
+        </div>
 
-      <div class="form-group">
-        <label for="passwordInput">Password</label>
-        <div class="pw-wrap">
-          <input id="passwordInput" type="password" placeholder="••••••••" minlength="8" required>
-          <button type="button" id="togglePwBtn" class="eye-btn" aria-label="Show password" title="Show or hide password">
-            <svg id="eyeOpenIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <svg id="eyeClosedIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
-            </svg>
+        <div id="signup-extra-fields" class="hidden">
+          <div class="form-group">
+            <label for="auth-fullname">Full Name</label>
+            <input type="text" id="auth-fullname" placeholder="e.g. Chibuike Okafor" />
+          </div>
+          <div class="form-group">
+            <label for="auth-dob">Date of Birth (Must be 18+)</label>
+            <input type="date" id="auth-dob" />
+          </div>
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <button type="button" id="toggle-signup-fields" class="btn-secondary btn-sm">
+            + New account? Add Full Name &amp; DOB
           </button>
         </div>
-        <div class="pw-rules" id="pwRulesBox">
-          <span id="ruleLen" class="pw-rule">• 8+ characters</span>
-          <span id="ruleUpper" class="pw-rule">• Uppercase (A-Z)</span>
-          <span id="ruleLower" class="pw-rule">• Lowercase (a-z)</span>
-          <span id="ruleNum" class="pw-rule">• Number (0-9)</span>
-          <span id="ruleSym" class="pw-rule">• Symbol (!@#$...)</span>
+
+        <button type="submit" id="send-otp-btn" class="btn-primary">Send 6-Digit Verification Code</button>
+      </form>
+
+      <!-- Step 2: Enter 6-Digit OTP -->
+      <form id="otp-step-form" class="hidden">
+        <p class="small muted" style="margin-bottom: 12px;">
+          We sent a verification code to <strong id="otp-target-email" style="color: var(--text);"></strong>.
+        </p>
+        <div class="form-group">
+          <label for="auth-otp">6-Digit Code</label>
+          <input type="text" id="auth-otp" inputmode="numeric" maxlength="6" placeholder="123456" required />
         </div>
-      </div>
-
-      <button type="submit" id="submitAuthBtn" class="btn-primary" style="width:100%;margin-top:6px;">Create Account</button>
-      <div id="authMsg" class="message"></div>
-    </form>
-
-    <!-- STEP 2A: ID CARD UPLOAD (SHOWN FIRST AFTER CREATE ACCOUNT) -->
-    <div id="idStepBox" class="form-body" style="padding:0;display:none;">
-      <div style="text-align:center;">
-        <span class="step-pill">Step 2 of 3 · ID Card Upload</span>
-      </div>
-
-      <div class="form-group">
-        <div class="verify-box">
-          <div class="verify-title">Upload Your ID Card</div>
-          <div class="verify-help">Select a clear photo of your ID card. Once uploaded, face verification will open next.</div>
-          <input id="idCardInput" type="file" accept="image/*">
-          <div class="id-frame">
-            <img id="idPreview" alt="ID card preview" style="display:none;">
-            <span id="idPlaceholder" class="subtitle" style="margin:0;">No ID card selected yet</span>
-          </div>
-          <div id="idStatus" class="cam-status" style="text-align:left;">Status: Waiting for ID card</div>
-        </div>
-      </div>
-
-      <button type="button" id="backToDetailsBtn" class="btn-outline" style="width:100%;justify-content:center;">← Back to Account Details</button>
-      <div id="idStepMsg" class="message"></div>
+        <button type="submit" id="verify-otp-btn" class="btn-primary" style="margin-bottom: 10px;">
+          Verify &amp; Enter Dashboard
+        </button>
+        <button type="button" id="back-to-email-btn" class="btn-secondary" style="width: 100%;">
+          Change Email / Resend
+        </button>
+      </form>
     </div>
-
-    <!-- STEP 2B: 10-SECOND FACE VERIFICATION (SHOWN AFTER ID CARD UPLOAD) -->
-    <form id="faceStepForm" class="form-body" style="padding:0;display:none;">
-      <div style="text-align:center;">
-        <span class="step-pill">Step 3 of 3 · Face Verification (10s)</span>
-      </div>
-
-      <div class="form-group">
-        <div class="verify-box">
-          <div class="verify-title" style="text-align:center;">Face Verification</div>
-          <div class="verify-help" style="text-align:center;">Start camera and capture your face—it will turn in a circle for 10 seconds to verify.</div>
-          <div class="face-circle-wrap">
-            <div id="faceCircleFrame" class="face-circle-frame">
-              <video id="faceVideo" autoplay playsinline muted style="display:none;"></video>
-              <img id="facePreview" alt="Captured face preview" style="display:none;">
-              <span id="camPlaceholder" class="subtitle" style="margin:0;">Camera off</span>
-            </div>
-          </div>
-          <canvas id="faceCanvas" style="display:none;"></canvas>
-          <div class="cam-actions">
-            <button type="button" id="startCamBtn" class="btn-outline">Start Camera</button>
-            <button type="button" id="captureFaceBtn" class="btn-outline" disabled>Capture &amp; Verify (10s)</button>
-            <button type="button" id="retakeFaceBtn" class="btn-outline" style="display:none;">Retake</button>
-          </div>
-          <div id="faceStatus" class="cam-status">Status: Not verified</div>
-        </div>
-      </div>
-
-      <button type="submit" id="completeVerifyBtn" class="btn-green" style="width:100%;" disabled>Finish &amp; Open Account</button>
-      <button type="button" id="backToIdBtn" class="btn-outline" style="width:100%;justify-content:center;">← Change ID Card</button>
-      <div id="verifyMsg" class="message"></div>
-    </form>
   </div>
 
-  <script src="app.js"></script>
-  <script>
-    (async () => {
-      await Northstar.initEntryDelay(10);
+  <!-- ================= DASHBOARD VIEW ================= -->
+  <div id="dashboard-view" class="container hidden">
+    <header class="topbar">
+      <div>
+        <div class="brand">
+          <span class="brand-dot"></span>
+          <span>Northstar Traders</span>
+        </div>
+        <p class="small muted" id="header-user-info">Loading account...</p>
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span id="kyc-status-badge" class="badge badge-amber">KYC Pending</span>
+        <button id="logout-btn" class="btn-secondary btn-sm">Sign Out</button>
+      </div>
+    </header>
 
-      if (Northstar.state.email) {
-        window.location.href = "dashboard.html";
+    <div id="dash-alert" class="alert hidden"></div>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs">
+      <button class="tab-btn active" data-tab="tab-trade">Trade &amp; Portfolio</button>
+      <button class="tab-btn" data-tab="tab-wallet">Deposit &amp; Withdraw</button>
+      <button class="tab-btn" data-tab="tab-history">History</button>
+      <button class="tab-btn" data-tab="tab-kyc">KYC Verification</button>
+    </nav>
+
+    <!-- Summary Cards -->
+    <div class="grid-3">
+      <div class="card">
+        <div class="muted">Available Cash Balance</div>
+        <div class="stat-value" id="stat-balance">$0.00</div>
+      </div>
+      <div class="card">
+        <div class="muted">Open Positions Value</div>
+        <div class="stat-value" id="stat-positions-val">$0.00</div>
+      </div>
+      <div class="card">
+        <div class="muted">Total Account Equity</div>
+        <div class="stat-value" id="stat-equity">$0.00</div>
+      </div>
+    </div>
+
+    <!-- TAB 1: TRADE & PORTFOLIO -->
+    <section id="tab-trade" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom: 14px;">Place Market Order</h3>
+          <form id="trade-form">
+            <div class="form-group">
+              <label for="trade-symbol">Asset</label>
+              <select id="trade-symbol">
+                <option value="BTC">BTC / USD — Bitcoin ($94,500.00)</option>
+                <option value="ETH">ETH / USD — Ethereum ($3,350.00)</option>
+                <option value="SOL">SOL / USD — Solana ($195.00)</option>
+                <option value="XAU">XAU / USD — Gold ($2,680.00)</option>
+                <option value="AAPL">AAPL — Apple Inc. ($242.00)</option>
+                <option value="NVDA">NVDA — NVIDIA Corp. ($138.00)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="trade-side">Order Side</label>
+              <select id="trade-side">
+                <option value="BUY">BUY (Long)</option>
+                <option value="SELL">SELL (Close Position)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="trade-amount">Order Amount (USD)</label>
+              <input type="number" id="trade-amount" min="10" step="0.01" placeholder="100.00" required />
+            </div>
+            <button type="submit" id="submit-trade-btn" class="btn-primary">Execute Order</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+            <h3>Live Market Watch</h3>
+            <button type="button" id="refresh-prices-btn" class="btn-secondary btn-sm">Tick Prices</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Symbol</th>
+                  <th>Asset</th>
+                  <th>Price</th>
+                  <th>24h</th>
+                </tr>
+              </thead>
+              <tbody id="market-watch-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 18px;">
+        <h3 style="margin-bottom: 14px;">Open Positions</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Units Held</th>
+                <th>Avg Entry</th>
+                <th>Current Price</th>
+                <th>Market Value</th>
+                <th>Unrealized P&amp;L</th>
+              </tr>
+            </thead>
+            <tbody id="positions-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DEPOSIT & WITHDRAW -->
+    <section id="tab-wallet" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom: 14px;">Deposit Funds</h3>
+          <form id="deposit-form">
+            <div class="form-group">
+              <label for="deposit-method">Payment Method</label>
+              <select id="deposit-method">
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="Card Deposit">Debit / Credit Card</option>
+                <option value="USDT (TRC20)">Crypto — USDT (TRC20)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="deposit-amount">Amount (USD)</label>
+              <input type="number" id="deposit-amount" min="10" step="0.01" placeholder="500.00" required />
+            </div>
+            <button type="submit" class="btn-green" style="width: 100%;">Confirm Deposit</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 14px;">Withdraw Funds</h3>
+          <form id="withdraw-form">
+            <div class="form-group">
+              <label for="withdraw-method">Destination</label>
+              <select id="withdraw-method">
+                <option value="Bank Account">Linked Bank Account</option>
+                <option value="USDT Wallet">USDT (TRC20) Wallet</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="withdraw-amount">Amount (USD)</label>
+              <input type="number" id="withdraw-amount" min="10" step="0.01" placeholder="100.00" required />
+            </div>
+            <button type="submit" class="btn-secondary" style="width: 100%;">Request Withdrawal</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY -->
+    <section id="tab-history" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom: 14px;">Trade History</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Side</th>
+                  <th>Asset</th>
+                  <th>USD Value</th>
+                  <th>Price</th>
+                </tr>
+              </thead>
+              <tbody id="trades-history-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 14px;">Wallet Transactions</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Type</th>
+                  <th>Method</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="tx-history-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: KYC VERIFICATION -->
+    <section id="tab-kyc" class="tab-panel hidden">
+      <div class="grid-2">
+        <div class="card">
+          <h3 style="margin-bottom: 8px;">1. Government ID Upload</h3>
+          <p class="small muted" style="margin-bottom: 14px;">
+            Upload a clear photo of your Passport, National ID, or Driver's License. Stored privately in <code>kyc-uploads</code>.
+          </p>
+          <p class="small" style="margin-bottom: 12px;">
+            Status: <strong id="id-card-status-text">Not uploaded</strong>
+          </p>
+          <form id="kyc-id-form">
+            <div class="form-group">
+              <input type="file" id="kyc-id-file" accept="image/*,.pdf" required />
+            </div>
+            <button type="submit" id="upload-id-btn" class="btn-primary">Upload ID Document</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom: 8px;">2. Selfie / Face Verification</h3>
+          <p class="small muted" style="margin-bottom: 14px;">
+            Upload a clear selfie holding or matching your ID to complete identity verification.
+          </p>
+          <p class="small" style="margin-bottom: 12px;">
+            Status: <strong id="face-status-text">Not verified</strong>
+          </p>
+          <form id="kyc-face-form">
+            <div class="form-group">
+              <input type="file" id="kyc-face-file" accept="image/*" required />
+            </div>
+            <button type="submit" id="upload-face-btn" class="btn-primary">Upload Verification Selfie</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Supabase JS SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // ==========================================
+    // 1. SUPABASE INITIALIZATION
+    // ==========================================
+    const SUPABASE_URL = 'https://ieffdsyoztujefirayun.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Xv1Ml9cEGwQTgFTGSRuoew_mKRuZfT3';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    // ==========================================
+    // 2. DATABASE & STORAGE SERVICE
+    // ==========================================
+    const NorthstarDB = {
+      async sendEmailOTP(email) {
+        const { error } = await sb.auth.signInWithOtp({
+          email: email.trim().toLowerCase(),
+          options: { shouldCreateUser: true }
+        });
+        if (error) throw error;
+      },
+
+      async verifyEmailOTP(email, token, defaults = {}) {
+        const { data, error } = await sb.auth.verifyOtp({
+          email: email.trim().toLowerCase(),
+          token: token.trim(),
+          type: 'email'
+        });
+        if (error) throw error;
+        if (!data.user) throw new Error('Verification succeeded, but no user session was returned.');
+
+        let profile = await this.getProfile(data.user.id);
+        if (!profile) {
+          const newRow = {
+            id: data.user.id,
+            email: data.user.email,
+            full_name: defaults.full_name || 'Trader',
+            dob: defaults.dob || '',
+            age_at_signup: defaults.age_at_signup || null,
+            balance: 0,
+            positions: {},
+            trades: [],
+            transactions: []
+          };
+          const { data: inserted, error: insertErr } = await sb
+            .from('Northstar')
+            .insert(newRow)
+            .select()
+            .single();
+          if (insertErr) throw insertErr;
+          profile = inserted;
+        }
+        return { user: data.user, profile };
+      },
+
+      async getSessionAndProfile() {
+        const { data: { session }, error } = await sb.auth.getSession();
+        if (error || !session?.user) return null;
+        let profile = await this.getProfile(session.user.id);
+        if (!profile) {
+          const { data: inserted, error: insertErr } = await sb
+            .from('Northstar')
+            .insert({ id: session.user.id, email: session.user.email })
+            .select()
+            .single();
+          if (insertErr) throw insertErr;
+          profile = inserted;
+        }
+        return { user: session.user, profile };
+      },
+
+      async getProfile(userId) {
+        const { data, error } = await sb
+          .from('Northstar')
+          .select('*')
+          .eq('id', userId)
+          .maybeSingle();
+        if (error) throw error;
+        return data;
+      },
+
+      async updateProfile(userId, updates) {
+        const { data, error } = await sb
+          .from('Northstar')
+          .update(updates)
+          .eq('id', userId)
+          .select()
+          .single();
+        if (error) throw error;
+        return data;
+      },
+
+      async uploadKycFile(userId, file, docType) {
+        const ext = (file.name?.split('.').pop() || 'jpg').toLowerCase();
+        const filePath = `${userId}/${docType}_${Date.now()}.${ext}`;
+
+        const { error: uploadErr } = await sb.storage
+          .from('kyc-uploads')
+          .upload(filePath, file, { upsert: true });
+        if (uploadErr) throw uploadErr;
+
+        const updates = docType === 'id_card'
+          ? {
+              id_card_verified: true,
+              id_card_file_name: file.name || filePath,
+              id_card_url: filePath,
+              verified_at: new Date().toISOString()
+            }
+          : {
+              face_verified: true,
+              face_url: filePath,
+              verified_at: new Date().toISOString()
+            };
+
+        return await this.updateProfile(userId, updates);
+      },
+
+      async signOut() {
+        const { error } = await sb.auth.signOut();
+        if (error) throw error;
+      }
+    };
+
+    // ==========================================
+    // 3. APP STATE & MARKET DATA
+    // ==========================================
+    let currentUser = null;
+    let currentProfile = null;
+    let pendingAuthEmail = '';
+    let pendingSignupDefaults = {};
+
+    const MARKET_ASSETS = {
+      BTC:  { name: 'Bitcoin',     price: 94500.00, change: 2.4 },
+      ETH:  { name: 'Ethereum',    price: 3350.00,  change: 1.8 },
+      SOL:  { name: 'Solana',      price: 195.00,   change: -0.9 },
+      XAU:  { name: 'Gold Spot',   price: 2680.00,  change: 0.5 },
+      AAPL: { name: 'Apple Inc.',  price: 242.00,   change: 1.1 },
+      NVDA: { name: 'NVIDIA Corp', price: 138.00,   change: 3.2 }
+    };
+
+    // ==========================================
+    // 4. UI HELPERS
+    // ==========================================
+    const $ = (id) => document.getElementById(id);
+    const fmtUSD = (num) => '$' + Number(num || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function showAlert(elId, msg, type = 'error') {
+      const el = $(elId);
+      el.textContent = msg;
+      el.className = `alert ${type === 'success' ? 'alert-success' : 'alert-error'}`;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 6000);
+    }
+
+    function calculateAge(dobString) {
+      if (!dobString) return null;
+      const dob = new Date(dobString);
+      const diff = Date.now() - dob.getTime();
+      return Math.floor(diff / (1000 * 60 * 60 * 24 * 365.25));
+    }
+
+    // ==========================================
+    // 5. AUTHENTICATION FLOW
+    // ==========================================
+    $('toggle-signup-fields').addEventListener('click', () => {
+      $('signup-extra-fields').classList.toggle('hidden');
+    });
+
+    $('email-step-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = $('auth-email').value.trim();
+      const fullName = $('auth-fullname').value.trim();
+      const dob = $('auth-dob').value;
+
+      if (dob) {
+        const age = calculateAge(dob);
+        if (age !== null && age < 18) {
+          showAlert('auth-alert', 'You must be at least 18 years old to open a trading account.');
+          return;
+        }
+        pendingSignupDefaults.age_at_signup = age;
+      }
+      if (fullName) pendingSignupDefaults.full_name = fullName;
+      if (dob) pendingSignupDefaults.dob = dob;
+
+      const btn = $('send-otp-btn');
+      btn.disabled = true;
+      btn.textContent = 'Sending code...';
+
+      try {
+        await NorthstarDB.sendEmailOTP(email);
+        pendingAuthEmail = email;
+        $('otp-target-email').textContent = email;
+        $('email-step-form').classList.add('hidden');
+        $('otp-step-form').classList.remove('hidden');
+        showAlert('auth-alert', 'Verification code sent! Check your email inbox (and spam folder).', 'success');
+      } catch (err) {
+        showAlert('auth-alert', err.message || 'Failed to send verification code.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send 6-Digit Verification Code';
+      }
+    });
+
+    $('back-to-email-btn').addEventListener('click', () => {
+      $('otp-step-form').classList.add('hidden');
+      $('email-step-form').classList.remove('hidden');
+    });
+
+    $('otp-step-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const code = $('auth-otp').value.trim();
+      const btn = $('verify-otp-btn');
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+
+      try {
+        const { user, profile } = await NorthstarDB.verifyEmailOTP(pendingAuthEmail, code, pendingSignupDefaults);
+        currentUser = user;
+        currentProfile = profile;
+        enterDashboard();
+      } catch (err) {
+        showAlert('auth-alert', err.message || 'Invalid or expired code. Please try again.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verify & Enter Dashboard';
+      }
+    });
+
+    $('logout-btn').addEventListener('click', async () => {
+      await NorthstarDB.signOut();
+      currentUser = null;
+      currentProfile = null;
+      $('dashboard-view').classList.add('hidden');
+      $('auth-view').classList.remove('hidden');
+      $('otp-step-form').classList.add('hidden');
+      $('email-step-form').classList.remove('hidden');
+    });
+
+    // ==========================================
+    // 6. DASHBOARD RENDERING
+    // ==========================================
+    function enterDashboard() {
+      $('auth-view').classList.add('hidden');
+      $('dashboard-view').classList.remove('hidden');
+      renderAll();
+    }
+
+    function renderAll() {
+      if (!currentProfile) return;
+      $('header-user-info').textContent = `${currentProfile.full_name || 'Trader'} • ${currentProfile.email}`;
+
+      // KYC Badge & Status
+      const kycComplete = currentProfile.id_card_verified && currentProfile.face_verified;
+      const badge = $('kyc-status-badge');
+      badge.textContent = kycComplete ? 'KYC Verified' : 'KYC Pending';
+      badge.className = `badge ${kycComplete ? 'badge-green' : 'badge-amber'}`;
+
+      $('id-card-status-text').textContent = currentProfile.id_card_verified
+        ? `Verified (${currentProfile.id_card_file_name || 'Document uploaded'})`
+        : 'Not uploaded';
+      $('face-status-text').textContent = currentProfile.face_verified ? 'Verified' : 'Not verified';
+
+      // Market Watch
+      const mwBody = $('market-watch-body');
+      mwBody.innerHTML = Object.entries(MARKET_ASSETS).map(([sym, asset]) => `
+        <tr>
+          <td><strong>${sym}</strong></td>
+          <td>${asset.name}</td>
+          <td>${fmtUSD(asset.price)}</td>
+          <td class="${asset.change >= 0 ? 'text-green' : 'text-red'}">
+            ${asset.change >= 0 ? '+' : ''}${asset.change.toFixed(2)}%
+          </td>
+        </tr>
+      `).join('');
+
+      // Positions & Equity Calculation
+      const positions = currentProfile.positions || {};
+      let positionsTotalValue = 0;
+      const posRows = Object.entries(positions).filter(([, p]) => p.units > 0.000001);
+
+      $('positions-body').innerHTML = posRows.length === 0
+        ? '<tr><td colspan="6" class="muted">No open positions yet. Place a BUY order above to start trading.</td></tr>'
+        : posRows.map(([sym, pos]) => {
+            const curPrice = MARKET_ASSETS[sym]?.price || pos.avgPrice;
+            const mktVal = pos.units * curPrice;
+            const pnl = (curPrice - pos.avgPrice) * pos.units;
+            positionsTotalValue += mktVal;
+            return `
+              <tr>
+                <td><strong>${sym}</strong></td>
+                <td>${pos.units.toFixed(6)}</td>
+                <td>${fmtUSD(pos.avgPrice)}</td>
+                <td>${fmtUSD(curPrice)}</td>
+                <td>${fmtUSD(mktVal)}</td>
+                <td class="${pnl >= 0 ? 'text-green' : 'text-red'}">
+                  ${pnl >= 0 ? '+' : ''}${fmtUSD(pnl)}
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+      const cash = Number(currentProfile.balance || 0);
+      $('stat-balance').textContent = fmtUSD(cash);
+      $('stat-positions-val').textContent = fmtUSD(positionsTotalValue);
+      $('stat-equity').textContent = fmtUSD(cash + positionsTotalValue);
+
+      // Trade History
+      const trades = currentProfile.trades || [];
+      $('trades-history-body').innerHTML = trades.length === 0
+        ? '<tr><td colspan="5" class="muted">No trades recorded yet.</td></tr>'
+        : trades.slice().reverse().map((t) => `
+            <tr>
+              <td>${new Date(t.date).toLocaleDateString()}</td>
+              <td class="${t.side === 'BUY' ? 'text-green' : 'text-red'}"><strong>${t.side}</strong></td>
+              <td>${t.symbol}</td>
+              <td>${fmtUSD(t.usdAmount)}</td>
+              <td>${fmtUSD(t.price)}</td>
+            </tr>
+          `).join('');
+
+      // Wallet Transactions
+      const txs = currentProfile.transactions || [];
+      $('tx-history-body').innerHTML = txs.length === 0
+        ? '<tr><td colspan="5" class="muted">No deposits or withdrawals yet.</td></tr>'
+        : txs.slice().reverse().map((tx) => `
+            <tr>
+              <td>${new Date(tx.date).toLocaleDateString()}</td>
+              <td><strong>${tx.type}</strong></td>
+              <td>${tx.method}</td>
+              <td>${fmtUSD(tx.amount)}</td>
+              <td><span class="badge badge-green">${tx.status}</span></td>
+            </tr>
+          `).join('');
+    }
+
+    // Tabs Navigation
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        btn.classList.add('active');
+        $(btn.dataset.tab).classList.remove('hidden');
+      });
+    });
+
+    // Simulate Live Market Tick
+    $('refresh-prices-btn').addEventListener('click', () => {
+      Object.values(MARKET_ASSETS).forEach((asset) => {
+        const delta = (Math.random() - 0.48) * 0.015; // slight upward bias
+        asset.price = Number((asset.price * (1 + delta)).toFixed(2));
+        asset.change = Number((asset.change + delta * 100).toFixed(2));
+      });
+      renderAll();
+    });
+
+    // ==========================================
+    // 7. TRADING, DEPOSITS, WITHDRAWALS & KYC
+    // ==========================================
+    $('trade-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const symbol = $('trade-symbol').value;
+      const side = $('trade-side').value;
+      const usdAmount = Number($('trade-amount').value);
+      const price = MARKET_ASSETS[symbol].price;
+
+      let balance = Number(currentProfile.balance || 0);
+      const positions = { ...(currentProfile.positions || {}) };
+      const trades = [...(currentProfile.trades || [])];
+
+      if (side === 'BUY') {
+        if (usdAmount > balance) {
+          showAlert('dash-alert', 'Insufficient cash balance. Deposit funds first.');
+          return;
+        }
+        const unitsBought = usdAmount / price;
+        const existing = positions[symbol] || { units: 0, avgPrice: price };
+        const totalUnits = existing.units + unitsBought;
+        const weightedAvg = ((existing.units * existing.avgPrice) + usdAmount) / totalUnits;
+
+        positions[symbol] = { units: totalUnits, avgPrice: weightedAvg };
+        balance -= usdAmount;
+      } else {
+        const existing = positions[symbol];
+        if (!existing || existing.units <= 0) {
+          showAlert('dash-alert', `You have no open ${symbol} position to sell.`);
+          return;
+        }
+        const maxUsd = existing.units * price;
+        const sellUsd = Math.min(usdAmount, maxUsd);
+        const unitsSold = sellUsd / price;
+
+        existing.units = Math.max(0, existing.units - unitsSold);
+        if (existing.units < 0.000001) delete positions[symbol];
+        else positions[symbol] = existing;
+        balance += sellUsd;
+      }
+
+      trades.push({
+        date: new Date().toISOString(),
+        side,
+        symbol,
+        usdAmount,
+        price
+      });
+
+      try {
+        currentProfile = await NorthstarDB.updateProfile(currentUser.id, {
+          balance: Number(balance.toFixed(2)),
+          positions,
+          trades
+        });
+        $('trade-amount').value = '';
+        renderAll();
+        showAlert('dash-alert', `${side} order for ${fmtUSD(usdAmount)} of ${symbol} executed and saved!`, 'success');
+      } catch (err) {
+        showAlert('dash-alert', err.message || 'Error saving trade.');
+      }
+    });
+
+    $('deposit-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const method = $('deposit-method').value;
+      const amount = Number($('deposit-amount').value);
+      if (amount <= 0) return;
+
+      const newBalance = Number(currentProfile.balance || 0) + amount;
+      const transactions = [
+        ...(currentProfile.transactions || []),
+        { date: new Date().toISOString(), type: 'Deposit', method, amount, status: 'Completed' }
+      ];
+
+      try {
+        currentProfile = await NorthstarDB.updateProfile(currentUser.id, {
+          balance: Number(newBalance.toFixed(2)),
+          transactions
+        });
+        $('deposit-amount').value = '';
+        renderAll();
+        showAlert('dash-alert', `Deposited ${fmtUSD(amount)} via ${method}.`, 'success');
+      } catch (err) {
+        showAlert('dash-alert', err.message || 'Deposit failed.');
+      }
+    });
+
+    $('withdraw-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const method = $('withdraw-method').value;
+      const amount = Number($('withdraw-amount').value);
+      const balance = Number(currentProfile.balance || 0);
+
+      if (amount <= 0 || amount > balance) {
+        showAlert('dash-alert', 'Invalid withdrawal amount or insufficient balance.');
         return;
       }
 
-      let mode = "signup";
-      let pendingSignup = null;
-      let cameraStream = null;
-      let faceVerified = false;
-      let isSpinVerifying = false;
-      let spinTimerId = null;
-      let capturedFaceData = null;
-      let idCardData = null;
-      let idCardFileName = "";
+      const newBalance = balance - amount;
+      const transactions = [
+        ...(currentProfile.transactions || []),
+        { date: new Date().toISOString(), type: 'Withdrawal', method, amount, status: 'Processed' }
+      ];
 
-      const authTabs = document.getElementById("authTabs");
-      const authForm = document.getElementById("authForm");
-      const idStepBox = document.getElementById("idStepBox");
-      const faceStepForm = document.getElementById("faceStepForm");
-      const signupModeBtn = document.getElementById("signupModeBtn");
-      const loginModeBtn = document.getElementById("loginModeBtn");
-      const nameGroup = document.getElementById("nameGroup");
-      const dobGroup = document.getElementById("dobGroup");
-      const fullNameInput = document.getElementById("fullNameInput");
-      const dobInput = document.getElementById("dobInput");
-      const emailInput = document.getElementById("emailInput");
-      const passwordInput = document.getElementById("passwordInput");
-      const pwRulesBox = document.getElementById("pwRulesBox");
-      const authTitle = document.getElementById("authTitle");
-      const authSubtitle = document.getElementById("authSubtitle");
-      const submitAuthBtn = document.getElementById("submitAuthBtn");
-      const authMsg = document.getElementById("authMsg");
-      const idStepMsg = document.getElementById("idStepMsg");
-      const verifyMsg = document.getElementById("verifyMsg");
-      const completeVerifyBtn = document.getElementById("completeVerifyBtn");
-
-      // Password Eye Toggle
-      const togglePwBtn = document.getElementById("togglePwBtn");
-      const eyeOpenIcon = document.getElementById("eyeOpenIcon");
-      const eyeClosedIcon = document.getElementById("eyeClosedIcon");
-
-      togglePwBtn.addEventListener("click", () => {
-        const isHidden = passwordInput.type === "password";
-        passwordInput.type = isHidden ? "text" : "password";
-        eyeOpenIcon.style.display = isHidden ? "none" : "block";
-        eyeClosedIcon.style.display = isHidden ? "block" : "none";
-        togglePwBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
-      });
-
-      function checkPasswordRules(pw) {
-        const rules = {
-          len: pw.length >= 8,
-          upper: /[A-Z]/.test(pw),
-          lower: /[a-z]/.test(pw),
-          num: /[0-9]/.test(pw),
-          sym: /[^A-Za-z0-9]/.test(pw)
-        };
-        document.getElementById("ruleLen").classList.toggle("met", rules.len);
-        document.getElementById("ruleUpper").classList.toggle("met", rules.upper);
-        document.getElementById("ruleLower").classList.toggle("met", rules.lower);
-        document.getElementById("ruleNum").classList.toggle("met", rules.num);
-        document.getElementById("ruleSym").classList.toggle("met", rules.sym);
-        return rules.len && rules.upper && rules.lower && rules.num && rules.sym;
-      }
-
-      passwordInput.addEventListener("input", () => {
-        if (mode === "signup") checkPasswordRules(passwordInput.value);
-      });
-
-      function calculateAge(dobString) {
-        if (!dobString) return -1;
-        const birth = new Date(dobString + "T00:00:00");
-        if (Number.isNaN(birth.getTime())) return -1;
-        const today = new Date();
-        let age = today.getFullYear() - birth.getFullYear();
-        const m = today.getMonth() - birth.getMonth();
-        if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
-          age--;
-        }
-        return age;
-      }
-
-      function compressImageFile(file, maxWidth = 720, quality = 0.72) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onerror = reject;
-          reader.onload = () => {
-            const img = new Image();
-            img.onerror = () => resolve(reader.result);
-            img.onload = () => {
-              const scale = Math.min(1, maxWidth / img.width);
-              const canvas = document.createElement("canvas");
-              canvas.width = Math.round(img.width * scale);
-              canvas.height = Math.round(img.height * scale);
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL("image/jpeg", quality));
-            };
-            img.src = reader.result;
-          };
-          reader.readAsDataURL(file);
+      try {
+        currentProfile = await NorthstarDB.updateProfile(currentUser.id, {
+          balance: Number(newBalance.toFixed(2)),
+          transactions
         });
+        $('withdraw-amount').value = '';
+        renderAll();
+        showAlert('dash-alert', `Withdrawal of ${fmtUSD(amount)} submitted.`, 'success');
+      } catch (err) {
+        showAlert('dash-alert', err.message || 'Withdrawal failed.');
       }
+    });
 
-      const faceCircleFrame = document.getElementById("faceCircleFrame");
-      const videoEl = document.getElementById("faceVideo");
-      const previewEl = document.getElementById("facePreview");
-      const canvasEl = document.getElementById("faceCanvas");
-      const camPlaceholder = document.getElementById("camPlaceholder");
-      const startCamBtn = document.getElementById("startCamBtn");
-      const captureFaceBtn = document.getElementById("captureFaceBtn");
-      const retakeFaceBtn = document.getElementById("retakeFaceBtn");
-      const faceStatus = document.getElementById("faceStatus");
+    $('kyc-id-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = $('kyc-id-file').files[0];
+      if (!file) return;
+      const btn = $('upload-id-btn');
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
 
-      function stopCamera() {
-        if (cameraStream) {
-          cameraStream.getTracks().forEach(track => track.stop());
-          cameraStream = null;
-        }
-        videoEl.style.display = "none";
-        captureFaceBtn.disabled = true;
+      try {
+        currentProfile = await NorthstarDB.uploadKycFile(currentUser.id, file, 'id_card');
+        renderAll();
+        showAlert('dash-alert', 'ID document uploaded securely to kyc-uploads!', 'success');
+      } catch (err) {
+        showAlert('dash-alert', err.message || 'Failed to upload ID document.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload ID Document';
       }
+    });
 
-      function clearSpinTimer() {
-        if (spinTimerId) {
-          clearInterval(spinTimerId);
-          spinTimerId = null;
-        }
+    $('kyc-face-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const file = $('kyc-face-file').files[0];
+      if (!file) return;
+      const btn = $('upload-face-btn');
+      btn.disabled = true;
+      btn.textContent = 'Uploading...';
+
+      try {
+        currentProfile = await NorthstarDB.uploadKycFile(currentUser.id, file, 'face');
+        renderAll();
+        showAlert('dash-alert', 'Selfie uploaded and KYC updated!', 'success');
+      } catch (err) {
+        showAlert('dash-alert', err.message || 'Failed to upload selfie.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Upload Verification Selfie';
       }
+    });
 
-      function resetFaceVerification() {
-        clearSpinTimer();
-        stopCamera();
-        faceVerified = false;
-        isSpinVerifying = false;
-        capturedFaceData = null;
-        completeVerifyBtn.disabled = true;
-        faceCircleFrame.classList.remove("spinning");
-        previewEl.style.display = "none";
-        previewEl.removeAttribute("src");
-        retakeFaceBtn.style.display = "none";
-        startCamBtn.style.display = "inline-flex";
-        camPlaceholder.style.display = "inline";
-        camPlaceholder.textContent = "Camera off";
-        faceStatus.textContent = "Status: Not verified";
-        faceStatus.className = "cam-status";
+    // ==========================================
+    // 8. AUTO-RESTORE SESSION ON PAGE LOAD
+    // ==========================================
+    (async function initApp() {
+      try {
+        const sessionData = await NorthstarDB.getSessionAndProfile();
+        if (sessionData) {
+          currentUser = sessionData.user;
+          currentProfile = sessionData.profile;
+          enterDashboard();
+        }
+      } catch (err) {
+        console.error('Session restore error:', err);
       }
-
-      function openFaceVerificationStep() {
-        idStepBox.style.display = "none";
-        faceStepForm.style.display = "flex";
-        authTitle.textContent = "Face verification";
-        authSubtitle.textContent = "Complete the 10-second circular face scan to finish.";
-        resetFaceVerification();
-      }
-
-      // Step 2A: ID Card Upload -> Moves to Face Verification
-      const idCardInput = document.getElementById("idCardInput");
-      const idPreview = document.getElementById("idPreview");
-      const idPlaceholder = document.getElementById("idPlaceholder");
-      const idStatus = document.getElementById("idStatus");
-
-      idCardInput.addEventListener("change", async e => {
-        const file = e.target.files[0];
-        idStepMsg.textContent = "";
-        if (!file) {
-          idCardData = null;
-          idCardFileName = "";
-          idPreview.style.display = "none";
-          idPlaceholder.style.display = "inline";
-          idStatus.textContent = "Status: Waiting for ID card";
-          idStatus.className = "cam-status";
-          idStatus.style.textAlign = "left";
-          return;
-        }
-        try {
-          idCardFileName = file.name;
-          idCardData = await compressImageFile(file);
-          idPreview.src = idCardData;
-          idPreview.style.display = "block";
-          idPlaceholder.style.display = "none";
-          idStatus.textContent = `Status: ID card uploaded (${file.name}). Moving to face verification...`;
-          idStatus.className = "cam-status positive";
-          idStatus.style.textAlign = "left";
-
-          setTimeout(() => {
-            if (idCardData) openFaceVerificationStep();
-          }, 450);
-        } catch (_) {
-          idStepMsg.textContent = "Could not read ID card image.";
-          idStepMsg.className = "message negative";
-        }
-      });
-
-      startCamBtn.addEventListener("click", async () => {
-        if (isSpinVerifying) return;
-        verifyMsg.textContent = "";
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          faceStatus.textContent = "Status: Camera API not supported in this browser.";
-          faceStatus.className = "cam-status negative";
-          return;
-        }
-        try {
-          stopCamera();
-          previewEl.style.display = "none";
-          camPlaceholder.style.display = "none";
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } },
-            audio: false
-          });
-          videoEl.srcObject = cameraStream;
-          videoEl.style.display = "block";
-          captureFaceBtn.disabled = false;
-          faceStatus.textContent = "Status: Camera ready — press Capture & Verify (10s).";
-          faceStatus.className = "cam-status";
-        } catch (_) {
-          camPlaceholder.style.display = "inline";
-          camPlaceholder.textContent = "Camera unavailable";
-          faceStatus.textContent = "Status: Allow camera access to complete face verification.";
-          faceStatus.className = "cam-status negative";
-        }
-      });
-
-      // 10-Second Circular Face Verification
-      captureFaceBtn.addEventListener("click", () => {
-        if (!cameraStream || !videoEl.videoWidth || !videoEl.videoHeight || isSpinVerifying) return;
-        canvasEl.width = 360;
-        canvasEl.height = 360;
-        const ctx = canvasEl.getContext("2d");
-        ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
-        capturedFaceData = canvasEl.toDataURL("image/jpeg", 0.72);
-
-        previewEl.src = capturedFaceData;
-        previewEl.style.display = "block";
-        stopCamera();
-
-        clearSpinTimer();
-        let secondsLeft = 10;
-        isSpinVerifying = true;
-        faceVerified = false;
-        completeVerifyBtn.disabled = true;
-        startCamBtn.style.display = "none";
-        captureFaceBtn.disabled = true;
-        faceCircleFrame.classList.add("spinning");
-        faceStatus.textContent = `Status: Turning in circle to verify face (${secondsLeft}s)...`;
-        faceStatus.className = "cam-status";
-
-        spinTimerId = setInterval(() => {
-          secondsLeft -= 1;
-          if (secondsLeft > 0) {
-            faceStatus.textContent = `Status: Turning in circle to verify face (${secondsLeft}s)...`;
-          } else {
-            clearSpinTimer();
-            faceCircleFrame.classList.remove("spinning");
-            isSpinVerifying = false;
-            faceVerified = true;
-            completeVerifyBtn.disabled = false;
-            retakeFaceBtn.style.display = "inline-flex";
-            faceStatus.textContent = "Status: 10s face verification complete.";
-            faceStatus.className = "cam-status positive";
-          }
-        }, 1000);
-      });
-
-      retakeFaceBtn.addEventListener("click", () => {
-        if (isSpinVerifying) return;
-        resetFaceVerification();
-        startCamBtn.click();
-      });
-
-      signupModeBtn.addEventListener("click", () => {
-        mode = "signup";
-        signupModeBtn.classList.add("active");
-        loginModeBtn.classList.remove("active");
-        nameGroup.style.display = "block";
-        dobGroup.style.display = "block";
-        pwRulesBox.style.display = "grid";
-        fullNameInput.required = true;
-        dobInput.required = true;
-        passwordInput.minLength = 8;
-        authTitle.textContent = "Create your trading account";
-        authSubtitle.textContent = "Enter your details to begin account registration.";
-        submitAuthBtn.textContent = "Create Account";
-        authMsg.textContent = "";
-        checkPasswordRules(passwordInput.value);
-      });
-
-      loginModeBtn.addEventListener("click", () => {
-        mode = "login";
-        loginModeBtn.classList.add("active");
-        signupModeBtn.classList.remove("active");
-        nameGroup.style.display = "none";
-        dobGroup.style.display = "none";
-        pwRulesBox.style.display = "none";
-        fullNameInput.required = false;
-        dobInput.required = false;
-        passwordInput.minLength = 4;
-        clearSpinTimer();
-        stopCamera();
-        authTitle.textContent = "Sign in to your account";
-        authSubtitle.textContent = "Access your trading balance and permanent ledger.";
-        submitAuthBtn.textContent = "Sign In";
-        authMsg.textContent = "";
-      });
-
-      // Step 1 Submit -> Moves to ID Card Step
-      authForm.addEventListener("submit", e => {
-        e.preventDefault();
-        const fullName = fullNameInput.value.trim();
-        const email = emailInput.value.trim();
-        const password = passwordInput.value;
-
-        if (mode === "login") {
-          const res = Northstar.loginAccount(email, password);
-          if (!res.ok) {
-            authMsg.textContent = res.msg;
-            authMsg.className = "message negative";
-            return;
-          }
-          window.location.href = "dashboard.html";
-          return;
-        }
-
-        const age = calculateAge(dobInput.value);
-        if (age < 0) {
-          authMsg.textContent = "Please enter a valid date of birth.";
-          authMsg.className = "message negative";
-          return;
-        }
-        if (age < 18) {
-          authMsg.textContent = "You must be at least 18 years old to create an account.";
-          authMsg.className = "message negative";
-          return;
-        }
-        if (!checkPasswordRules(password)) {
-          authMsg.textContent = "Password must be at least 8 characters and include uppercase, lowercase, a number, and a symbol.";
-          authMsg.className = "message negative";
-          return;
-        }
-
-        pendingSignup = {
-          fullName,
-          dob: dobInput.value,
-          age,
-          email,
-          password
-        };
-
-        authMsg.textContent = "";
-        authForm.style.display = "none";
-        authTabs.style.display = "none";
-        faceStepForm.style.display = "none";
-        idStepBox.style.display = "flex";
-        authTitle.textContent = "Upload your ID card";
-        authSubtitle.textContent = "Upload your ID card first, then complete face verification.";
-      });
-
-      document.getElementById("backToDetailsBtn").addEventListener("click", () => {
-        idStepMsg.textContent = "";
-        idStepBox.style.display = "none";
-        authForm.style.display = "flex";
-        authTabs.style.display = "grid";
-        authTitle.textContent = "Create your trading account";
-        authSubtitle.textContent = "Enter your details to begin account registration.";
-      });
-
-      document.getElementById("backToIdBtn").addEventListener("click", () => {
-        if (isSpinVerifying) return;
-        resetFaceVerification();
-        verifyMsg.textContent = "";
-        faceStepForm.style.display = "none";
-        idStepBox.style.display = "flex";
-        authTitle.textContent = "Upload your ID card";
-        authSubtitle.textContent = "Upload your ID card first, then complete face verification.";
-      });
-
-      // Step 2B Submit -> Saves Account, ID Card & Face Verification
-      faceStepForm.addEventListener("submit", e => {
-        e.preventDefault();
-        if (!pendingSignup) return;
-
-        if (!idCardData) {
-          verifyMsg.textContent = "Please upload your ID card first.";
-          verifyMsg.className = "message negative";
-          return;
-        }
-        if (isSpinVerifying || !faceVerified || !capturedFaceData) {
-          verifyMsg.textContent = "Please complete the 10-second circular face verification first.";
-          verifyMsg.className = "message negative";
-          return;
-        }
-
-        const res = Northstar.registerAccount(
-          pendingSignup.fullName,
-          pendingSignup.email,
-          pendingSignup.password
-        );
-
-        if (!res.ok) {
-          verifyMsg.textContent = res.msg;
-          verifyMsg.className = "message negative";
-          return;
-        }
-
-        if (Northstar.state.account) {
-          Northstar.state.account.dob = pendingSignup.dob;
-          Northstar.state.account.ageAtSignup = pendingSignup.age;
-          Northstar.state.account.idCardVerified = true;
-          Northstar.state.account.idCardFileName = idCardFileName;
-          Northstar.state.account.idCardImage = idCardData;
-          Northstar.state.account.faceVerified = true;
-          Northstar.state.account.faceImage = capturedFaceData;
-          Northstar.state.account.verifiedAt = new Date().toISOString();
-          Northstar.persistCurrentAccount();
-        }
-
-        window.location.href = "dashboard.html";
-      });
     })();
   </script>
 </body>
