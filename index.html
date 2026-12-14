@@ -7,6 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
   <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     .otp-box {
       width: 52px;
@@ -112,23 +113,36 @@
       </div>
     </div>
 
-    <!-- MODE B STEP 1 (Image 1): REGISTER COUNTRY & RISK -->
+    <!-- MODE B STEP 1: REGISTER COUNTRY & RISK -->
     <div id="view-reg-step1" class="hidden">
       <h1 class="text-3xl font-bold text-white tracking-tight leading-snug">Register and open a trading account</h1>
 
       <div class="mt-6 space-y-5">
-        <div class="floating-group">
+        <div class="floating-group relative" id="country-picker-wrapper">
           <label class="floating-label">Country of residence</label>
           <input
             type="text"
             id="reg-country"
             value="Nigeria"
+            autocomplete="off"
+            placeholder="Search country..."
             required
-            class="w-full px-4 py-3.5 pr-10 rounded-lg bg-[#080b14] border border-[#232c47] focus:border-[#6c5ce7] focus:outline-none text-base font-medium text-white"
+            class="w-full px-4 py-3.5 pr-16 rounded-lg bg-[#080b14] border border-[#232c47] focus:border-[#6c5ce7] focus:outline-none text-base font-medium text-white"
           />
-          <button type="button" id="clear-country" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200" title="Clear country">
-            <i class="fa-regular fa-circle-xmark"></i>
-          </button>
+          <div class="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-2">
+            <button type="button" id="clear-country" class="text-slate-400 hover:text-slate-200" title="Clear country">
+              <i class="fa-regular fa-circle-xmark"></i>
+            </button>
+            <button type="button" id="toggle-country-dropdown" class="text-slate-400 hover:text-slate-200" title="Browse countries">
+              <i class="fa-solid fa-chevron-down text-xs"></i>
+            </button>
+          </div>
+
+          <!-- Searchable Country List -->
+          <div
+            id="country-dropdown"
+            class="hidden absolute left-0 right-0 mt-1.5 max-h-56 overflow-y-auto rounded-lg bg-[#0b0e19] border border-[#232c47] shadow-2xl z-50 divide-y divide-[#1c233a]/60"
+          ></div>
         </div>
 
         <p class="text-sm text-slate-300 leading-relaxed">
@@ -169,7 +183,7 @@
       </div>
     </div>
 
-    <!-- MODE B STEP 2 (Image 2): CREATE ACCOUNT (EMAIL + PASSWORD) -->
+    <!-- MODE B STEP 2: CREATE ACCOUNT (EMAIL + PASSWORD) -->
     <div id="view-reg-step2" class="hidden">
       <h1 class="text-3xl font-bold text-white tracking-tight">Create account</h1>
       <p class="text-base text-slate-400 mt-2 mb-8">Register and open a trading account</p>
@@ -225,7 +239,7 @@
       </div>
     </div>
 
-    <!-- MODE B STEP 3 (Image 3): VERIFY YOUR EMAIL (4-DIGIT OTP) -->
+    <!-- MODE B STEP 3: VERIFY YOUR EMAIL (4-DIGIT OTP) -->
     <div id="view-reg-step3" class="hidden text-center">
       <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
         <i class="fa-solid fa-envelope-circle-check"></i>
@@ -238,14 +252,9 @@
         you@example.com
       </p>
 
-      <p class="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto mb-5">
+      <p class="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto mb-6">
         It usually arrives instantly but can sometimes take a few minutes. Don’t forget to check your junk email if it doesn’t land in your inbox.
       </p>
-
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#111524] border border-[#232c47] text-[11px] text-slate-300 mb-5">
-        <span>Test Code:</span>
-        <strong id="generated-otp-badge" class="font-mono text-emerald-400 tracking-widest">4829</strong>
-      </div>
 
       <form id="otp-verify-form" class="space-y-5">
         <div class="flex items-center justify-center gap-3">
