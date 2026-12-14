@@ -1,683 +1,280 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sign In — Northstar</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northstar — Sign In & Register</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
   <style>
-    .hero-logo-wrap {
-      display: flex;
-      justify-content: center;
-      margin-bottom: 14px;
-    }
-    .hero-logo-img {
-      width: 92px;
-      height: 92px;
-      border-radius: 20px;
-      object-fit: cover;
-      border: 1px solid rgba(139, 124, 255, 0.35);
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-      display: block;
-    }
-    .pw-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    .pw-wrap input {
-      width: 100%;
-      padding-right: 38px;
-    }
-    .eye-btn {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 4px;
-      display: grid;
-      place-items: center;
-      border-radius: 6px;
-    }
-    .eye-btn:hover {
-      color: var(--text);
-      background: rgba(255, 255, 255, 0.06);
-    }
-    .pw-rules {
-      margin-top: 8px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px 10px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .pw-rule.met {
-      color: var(--green);
-      font-weight: 600;
-    }
-    .verify-box {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      background: #0e131b;
-    }
-    .verify-title {
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text);
-    }
-    .verify-help {
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 10px;
-      line-height: 1.45;
-    }
-    .id-frame {
-      position: relative;
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 8px;
-      overflow: hidden;
-      background: #090c11;
-      border: 1px solid #202733;
-      display: grid;
-      place-items: center;
-      margin-top: 8px;
-    }
-    .id-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .face-circle-wrap {
-      display: grid;
-      place-items: center;
-      margin: 8px 0 12px;
-    }
-    .face-circle-frame {
-      position: relative;
-      width: 176px;
-      height: 176px;
-      border-radius: 50%;
-      overflow: hidden;
-      background: #090c11;
-      border: 2px solid var(--accent);
-      display: grid;
-      place-items: center;
-    }
-    .face-circle-frame.spinning {
-      animation: faceCircleTurn 2.2s linear infinite;
-    }
-    @keyframes faceCircleTurn {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-    .face-circle-frame video,
-    .face-circle-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .cam-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-    .cam-status {
-      margin-top: 8px;
-      font-size: 11px;
-      color: var(--muted);
+    .otp-box {
+      width: 52px;
+      height: 54px;
       text-align: center;
-    }
-    .step-pill {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(139, 124, 255, 0.16);
-      color: #b4a9ff;
-      font-size: 11px;
+      font-size: 20px;
       font-weight: 700;
-      margin-bottom: 10px;
+      border-radius: 10px;
     }
   </style>
 </head>
-<body class="auth-body">
-  <div class="auth-card">
-    <div class="hero-logo-wrap">
-      <img src="northstar-logo.png" alt="NorthStar Traders" class="hero-logo-img">[span_0](start_span)[span_0](end_span)
-    </div>
+<body class="min-h-screen flex flex-col justify-between px-6 py-5 max-w-md mx-auto bg-[#070911] text-slate-200">
 
-    <div class="auth-header">
-      <div class="brand"><span class="brand-mark">↗</span><span>northstar</span></div>
-      <h1 id="authTitle">Create your trading account</h1>
-      <div class="subtitle" id="authSubtitle">Enter your details to begin account registration.</div>
-    </div>
-
-    <div class="auth-tabs" id="authTabs">
-      <button type="button" id="signupModeBtn" class="active">Create Account</button>
-      <button type="button" id="loginModeBtn">Sign In</button>
-    </div>
-
-    <!-- STEP 1: ACCOUNT DETAILS & SIGN IN -->
-    <form id="authForm" class="form-body" style="padding:0;">
-      <div class="form-group" id="nameGroup">
-        <label for="fullNameInput">Full Name</label>
-        <input id="fullNameInput" type="text" placeholder="Alex Morgan" required>
+  <!-- Top Bar (Sign In & Step 1) -->
+  <header id="main-top-header" class="flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-[#5b46f6]/20 border border-[#5b46f6]/40 text-[#7c69ef] flex items-center justify-center font-bold">
+        <i class="fa-solid fa-compass"></i>
       </div>
+      <span class="font-bold text-lg tracking-tight text-white">Northstar<span class="text-[#6c5ce7]">.</span></span>
+    </div>
+    <button type="button" class="text-sm font-medium text-slate-300 hover:text-white flex items-center gap-1.5">
+      Eng <i class="fa-solid fa-chevron-down text-xs text-slate-400"></i>
+    </button>
+  </header>
 
-      <div class="form-group" id="dobGroup">
-        <label for="dobInput">Date of Birth (Must be 18+)</label>
-        <input id="dobInput" type="date" required>
-      </div>
+  <!-- Step Back Bar (Steps 2 & 3) -->
+  <header id="step-back-header" class="hidden items-center justify-between">
+    <button type="button" id="step-back-btn" class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-300 hover:text-white hover:bg-white/5">
+      <i class="fa-solid fa-arrow-left text-base"></i>
+    </button>
+    <span id="step-header-title" class="text-sm font-semibold text-white"></span>
+    <span class="w-9"></span>
+  </header>
 
-      <div class="form-group">
-        <label for="emailInput">Email Address</label>
-        <input id="emailInput" type="email" placeholder="you@example.com" required>
-      </div>
+  <main class="my-auto py-6">
 
-      <div class="form-group">
-        <label for="passwordInput">Password</label>
-        <div class="pw-wrap">
-          <input id="passwordInput" type="password" placeholder="••••••••" minlength="8" required>
-          <button type="button" id="togglePwBtn" class="eye-btn" aria-label="Show password" title="Show or hide password">
-            <svg id="eyeOpenIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <svg id="eyeClosedIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
-            </svg>
+    <!-- MODE A: SIGN IN -->
+    <div id="view-signin">
+      <h1 class="text-3xl font-bold text-white tracking-tight">Welcome back!</h1>
+      <p class="text-base text-slate-400 mt-2 mb-8">Please sign in to continue</p>
+
+      <form id="signin-form" class="space-y-5">
+        <div class="floating-group">
+          <label class="floating-label">Email address</label>
+          <input
+            type="email"
+            id="signin-email"
+            placeholder="you@example.com"
+            required
+            class="w-full px-4 py-3.5 pr-10 rounded-lg bg-[#080b14] border border-[#475569] focus:border-[#6c5ce7] focus:outline-none text-base font-medium text-white"
+          />
+          <button type="button" id="clear-signin-email" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200" title="Clear email">
+            <i class="fa-regular fa-circle-xmark"></i>
           </button>
         </div>
-        <div class="pw-rules" id="pwRulesBox">
-          <span id="ruleLen" class="pw-rule">• 8+ characters</span>
-          <span id="ruleUpper" class="pw-rule">• Uppercase (A-Z)</span>
-          <span id="ruleLower" class="pw-rule">• Lowercase (a-z)</span>
-          <span id="ruleNum" class="pw-rule">• Number (0-9)</span>
-          <span id="ruleSym" class="pw-rule">• Symbol (!@#$...)</span>
+
+        <div class="relative">
+          <input
+            type="password"
+            id="signin-password"
+            placeholder="Password"
+            required
+            class="w-full px-4 py-3.5 pr-10 rounded-lg bg-[#080b14] border border-[#232c47] focus:border-[#6c5ce7] focus:outline-none text-base text-white"
+          />
+          <button type="button" id="toggle-signin-password" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
+            <i id="signin-eye-icon" class="fa-regular fa-eye-slash"></i>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between text-sm pt-1">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none text-slate-200">
+            <input type="checkbox" id="remember-me" checked class="w-4 h-4 accent-[#5b46f6]" />
+            <span>Remember me</span>
+          </label>
+          <a href="#" onclick="alert('Password reset instructions sent.'); return false;" class="text-[#7c69ef] hover:text-[#9888ff] underline font-medium">
+            Forgot password
+          </a>
+        </div>
+
+        <div class="bg-[#111524] border border-[#1c233a] rounded-lg p-3.5 text-xs text-slate-300 leading-relaxed">
+          <strong class="font-semibold text-white">Trading involves capital risk.</strong> Northstar Markets Ltd is regulated for digital asset and equity execution.
+        </div>
+
+        <p id="signin-error" class="text-xs text-rose-400 font-medium hidden"></p>
+
+        <div class="pt-2">
+          <button type="submit" id="signin-submit-btn" class="glow-btn w-full py-3.5 rounded-lg font-semibold text-base text-white">
+            Sign in
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-6 text-center space-y-4">
+        <button type="button" id="go-register-btn" class="text-[#7c69ef] hover:text-[#9888ff] underline font-medium text-base">
+          I don’t have an account yet
+        </button>
+        <div>
+          <a href="support.html" class="text-[#7c69ef] hover:text-[#9888ff] underline text-sm">
+            Having problems?
+          </a>
         </div>
       </div>
-
-      <button type="submit" id="submitAuthBtn" class="btn-primary" style="width:100%;margin-top:6px;">Create Account</button>
-      <div id="authMsg" class="message"></div>
-    </form>
-
-    <!-- STEP 2A: ID CARD UPLOAD (SHOWN FIRST AFTER CREATE ACCOUNT) -->
-    <div id="idStepBox" class="form-body" style="padding:0;display:none;">
-      <div style="text-align:center;">
-        <span class="step-pill">Step 2 of 3 · ID Card Upload</span>
-      </div>
-
-      <div class="form-group">
-        <div class="verify-box">
-          <div class="verify-title">Upload Your ID Card</div>
-          <div class="verify-help">Select a clear photo of your ID card. Once uploaded, face verification will open next.</div>
-          <input id="idCardInput" type="file" accept="image/*">
-          <div class="id-frame">
-            <img id="idPreview" alt="ID card preview" style="display:none;">
-            <span id="idPlaceholder" class="subtitle" style="margin:0;">No ID card selected yet</span>
-          </div>
-          <div id="idStatus" class="cam-status" style="text-align:left;">Status: Waiting for ID card</div>
-        </div>
-      </div>
-
-      <button type="button" id="backToDetailsBtn" class="btn-outline" style="width:100%;justify-content:center;">← Back to Account Details</button>
-      <div id="idStepMsg" class="message"></div>
     </div>
 
-    <!-- STEP 2B: CIRCULAR FACE VERIFICATION (NO COUNTDOWN) -->
-    <form id="faceStepForm" class="form-body" style="padding:0;display:none;">
-      <div style="text-align:center;">
-        <span class="step-pill">Step 3 of 3 · Face Verification</span>
-      </div>
+    <!-- MODE B STEP 1 (Image 1): REGISTER COUNTRY & RISK -->
+    <div id="view-reg-step1" class="hidden">
+      <h1 class="text-3xl font-bold text-white tracking-tight leading-snug">Register and open a trading account</h1>
 
-      <div class="form-group">
-        <div class="verify-box">
-          <div class="verify-title" style="text-align:center;">Face Verification</div>
-          <div class="verify-help" style="text-align:center;">Start camera and capture your face—it will turn in a circle to verify.</div>
-          <div class="face-circle-wrap">
-            <div id="faceCircleFrame" class="face-circle-frame">
-              <video id="faceVideo" autoplay playsinline muted style="display:none;"></video>
-              <img id="facePreview" alt="Captured face preview" style="display:none;">
-              <span id="camPlaceholder" class="subtitle" style="margin:0;">Camera off</span>
-            </div>
+      <div class="mt-6 space-y-5">
+        <div class="floating-group">
+          <label class="floating-label">Country of residence</label>
+          <input
+            type="text"
+            id="reg-country"
+            value="Nigeria"
+            required
+            class="w-full px-4 py-3.5 pr-10 rounded-lg bg-[#080b14] border border-[#232c47] focus:border-[#6c5ce7] focus:outline-none text-base font-medium text-white"
+          />
+          <button type="button" id="clear-country" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200" title="Clear country">
+            <i class="fa-regular fa-circle-xmark"></i>
+          </button>
+        </div>
+
+        <p class="text-sm text-slate-300 leading-relaxed">
+          By proceeding I agree to the <a href="#" onclick="alert('Northstar Privacy Policy'); return false;" class="text-[#7c69ef] underline">Northstar Privacy Policy.</a>
+        </p>
+
+        <label class="flex items-start gap-3 cursor-pointer select-none text-sm text-slate-200 py-2 border-t border-b border-[#1c233a]">
+          <input type="checkbox" id="reg-updates" class="w-4 h-4 mt-1 accent-[#5b46f6] shrink-0" />
+          <span>Sign up to hear about our latest news, brand new product launches and exciting offers.</span>
+        </label>
+
+        <div class="bg-[#111b30] border border-[#1e2f52] rounded-lg p-3.5 text-xs text-slate-200 leading-relaxed">
+          <strong class="font-semibold text-white">Trading involves capital risk.</strong> Northstar Markets Ltd is regulated for digital asset and equity execution.
+        </div>
+
+        <p id="step1-error" class="text-xs text-rose-400 font-medium hidden"></p>
+
+        <div class="space-y-3 pt-2">
+          <button type="button" id="reg-next-btn" class="glow-btn w-full py-3.5 rounded-lg font-semibold text-base text-white">
+            Next
+          </button>
+          <button type="button" id="open-demo-btn" class="w-full py-3.5 rounded-lg bg-transparent border border-[#2c3759] hover:border-[#6c5ce7] font-semibold text-base text-white transition">
+            Open a demo account
+          </button>
+        </div>
+
+        <div class="pt-3 text-center space-y-3">
+          <p class="text-sm text-slate-300">I already have an account</p>
+          <button type="button" id="step1-signin-btn" class="text-[#7c69ef] hover:text-[#9888ff] underline font-semibold text-base">
+            Sign in
+          </button>
+          <div>
+            <a href="support.html" class="text-[#7c69ef] hover:text-[#9888ff] underline text-sm">
+              Having problems?
+            </a>
           </div>
-          <canvas id="faceCanvas" style="display:none;"></canvas>
-          <div class="cam-actions">
-            <button type="button" id="startCamBtn" class="btn-outline">Start Camera</button>
-            <button type="button" id="captureFaceBtn" class="btn-outline" disabled>Capture &amp; Verify</button>
-            <button type="button" id="retakeFaceBtn" class="btn-outline" style="display:none;">Retake</button>
-          </div>
-          <div id="faceStatus" class="cam-status">Status: Not verified</div>
         </div>
       </div>
+    </div>
 
-      <button type="submit" id="completeVerifyBtn" class="btn-green" style="width:100%;" disabled>Finish &amp; Open Account</button>
-      <button type="button" id="backToIdBtn" class="btn-outline" style="width:100%;justify-content:center;">← Change ID Card</button>
-      <div id="verifyMsg" class="message"></div>
-    </form>
-  </div>
+    <!-- MODE B STEP 2 (Image 2): CREATE ACCOUNT (EMAIL + PASSWORD) -->
+    <div id="view-reg-step2" class="hidden">
+      <h1 class="text-3xl font-bold text-white tracking-tight">Create account</h1>
+      <p class="text-base text-slate-400 mt-2 mb-8">Register and open a trading account</p>
+
+      <form id="reg-step2-form" class="space-y-5">
+        <div class="floating-group">
+          <label class="floating-label">Email address</label>
+          <input
+            type="email"
+            id="reg-email"
+            placeholder="you@example.com"
+            required
+            class="w-full px-4 py-3.5 pr-10 rounded-lg bg-[#080b14] border border-[#475569] focus:border-[#6c5ce7] focus:outline-none text-base font-medium text-white"
+          />
+          <button type="button" id="clear-reg-email" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200" title="Clear email">
+            <i class="fa-regular fa-circle-xmark"></i>
+          </button>
+        </div>
+
+        <div class="floating-group">
+          <label class="floating-label">Create password</label>
+          <input
+            type="password"
+            id="reg-password"
+            placeholder="At least 6 characters"
+            required
+            class="w-full px-4 py-3.5 pr-10 rounded-lg bg-[#080b14] border border-emerald-500/70 focus:border-emerald-400 focus:outline-none text-base text-white"
+          />
+          <button type="button" id="toggle-reg-password" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200">
+            <i id="reg-eye-icon" class="fa-regular fa-eye-slash"></i>
+          </button>
+        </div>
+
+        <p id="step2-error" class="text-xs text-rose-400 font-medium hidden"></p>
+
+        <div class="pt-4">
+          <button type="submit" id="create-account-btn" class="glow-btn w-full py-3.5 rounded-lg font-semibold text-base text-white">
+            Create my account
+          </button>
+        </div>
+      </form>
+
+      <div class="mt-6 text-center space-y-3">
+        <p class="text-sm text-slate-300">I already have an account</p>
+        <button type="button" id="step2-signin-btn" class="text-[#7c69ef] hover:text-[#9888ff] underline font-semibold text-base">
+          Sign in
+        </button>
+        <div>
+          <a href="support.html" class="text-[#7c69ef] hover:text-[#9888ff] underline text-sm">
+            Having problems?
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODE B STEP 3 (Image 3): VERIFY YOUR EMAIL (4-DIGIT OTP) -->
+    <div id="view-reg-step3" class="hidden text-center">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 text-2xl">
+        <i class="fa-solid fa-envelope-circle-check"></i>
+      </div>
+
+      <p class="text-sm text-slate-200 leading-relaxed">
+        Please enter the 4 digit one-time passcode sent to
+      </p>
+      <p id="otp-target-email" class="text-sm font-semibold text-[#7c69ef] mt-1 mb-4 break-all">
+        you@example.com
+      </p>
+
+      <p class="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto mb-5">
+        It usually arrives instantly but can sometimes take a few minutes. Don’t forget to check your junk email if it doesn’t land in your inbox.
+      </p>
+
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#111524] border border-[#232c47] text-[11px] text-slate-300 mb-5">
+        <span>Test Code:</span>
+        <strong id="generated-otp-badge" class="font-mono text-emerald-400 tracking-widest">4829</strong>
+      </div>
+
+      <form id="otp-verify-form" class="space-y-5">
+        <div class="flex items-center justify-center gap-3">
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="0" required />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="1" required />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="2" required />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="3" required />
+        </div>
+
+        <p id="otp-error" class="text-xs text-rose-400 font-medium hidden"></p>
+
+        <button type="submit" id="otp-submit-btn" class="glow-btn w-full py-3.5 rounded-lg font-semibold text-base text-white">
+          Submit
+        </button>
+      </form>
+
+      <div class="mt-5 text-xs text-slate-400">
+        <span>Didn’t receive code? </span>
+        <button type="button" id="resend-otp-btn" class="text-[#7c69ef] hover:underline font-medium">
+          Resend code
+        </button>
+        <span id="otp-timer-text" class="ml-1 text-slate-500">in 09:27</span>
+      </div>
+    </div>
+
+  </main>
+
+  <div></div>
 
   <script src="app.js"></script>
-  <script>
-    (async () => {
-      await Northstar.initEntryDelay(10);
-
-      if (Northstar.state.email) {
-        window.location.href = "dashboard.html";
-        return;
-      }
-
-      let mode = "signup";
-      let pendingSignup = null;
-      let cameraStream = null;
-      let faceVerified = false;
-      let isSpinVerifying = false;
-      let spinTimeoutId = null;
-      let capturedFaceData = null;
-      let idCardData = null;
-      let idCardFileName = "";
-
-      const authTabs = document.getElementById("authTabs");
-      const authForm = document.getElementById("authForm");
-      const idStepBox = document.getElementById("idStepBox");
-      const faceStepForm = document.getElementById("faceStepForm");
-      const signupModeBtn = document.getElementById("signupModeBtn");
-      const loginModeBtn = document.getElementById("loginModeBtn");
-      const nameGroup = document.getElementById("nameGroup");
-      const dobGroup = document.getElementById("dobGroup");
-      const fullNameInput = document.getElementById("fullNameInput");
-      const dobInput = document.getElementById("dobInput");
-      const emailInput = document.getElementById("emailInput");
-      const passwordInput = document.getElementById("passwordInput");
-      const pwRulesBox = document.getElementById("pwRulesBox");
-      const authTitle = document.getElementById("authTitle");
-      const authSubtitle = document.getElementById("authSubtitle");
-      const submitAuthBtn = document.getElementById("submitAuthBtn");
-      const authMsg = document.getElementById("authMsg");
-      const idStepMsg = document.getElementById("idStepMsg");
-      const verifyMsg = document.getElementById("verifyMsg");
-      const completeVerifyBtn = document.getElementById("completeVerifyBtn");
-
-      const togglePwBtn = document.getElementById("togglePwBtn");
-      const eyeOpenIcon = document.getElementById("eyeOpenIcon");
-      const eyeClosedIcon = document.getElementById("eyeClosedIcon");
-
-      togglePwBtn.addEventListener("click", () => {
-        const isHidden = passwordInput.type === "password";
-        passwordInput.type = isHidden ? "text" : "password";
-        eyeOpenIcon.style.display = isHidden ? "none" : "block";
-        eyeClosedIcon.style.display = isHidden ? "block" : "none";
-        togglePwBtn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
-      });
-
-      function checkPasswordRules(pw) {
-        const rules = {
-          len: pw.length >= 8,
-          upper: /[A-Z]/.test(pw),
-          lower: /[a-z]/.test(pw),
-          num: /[0-9]/.test(pw),
-          sym: /[^A-Za-z0-9]/.test(pw)
-        };
-        document.getElementById("ruleLen").classList.toggle("met", rules.len);
-        document.getElementById("ruleUpper").classList.toggle("met", rules.upper);
-        document.getElementById("ruleLower").classList.toggle("met", rules.lower);
-        document.getElementById("ruleNum").classList.toggle("met", rules.num);
-        document.getElementById("ruleSym").classList.toggle("met", rules.sym);
-        return rules.len && rules.upper && rules.lower && rules.num && rules.sym;
-      }
-
-      passwordInput.addEventListener("input", () => {
-        if (mode === "signup") checkPasswordRules(passwordInput.value);
-      });
-
-      function calculateAge(dobString) {
-        if (!dobString) return -1;
-        const birth = new Date(dobString + "T00:00:00");
-        if (Number.isNaN(birth.getTime())) return -1;
-        const today = new Date();
-        let age = today.getFullYear() - birth.getFullYear();
-        const m = today.getMonth() - birth.getMonth();
-        if (m < 0 || (m === 0 && today.getDate() < birth.getDate())) {
-          age--;
-        }
-        return age;
-      }
-
-      function compressImageFile(file, maxWidth = 720, quality = 0.72) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onerror = reject;
-          reader.onload = () => {
-            const img = new Image();
-            img.onerror = () => resolve(reader.result);
-            img.onload = () => {
-              const scale = Math.min(1, maxWidth / img.width);
-              const canvas = document.createElement("canvas");
-              canvas.width = Math.round(img.width * scale);
-              canvas.height = Math.round(img.height * scale);
-              const ctx = canvas.getContext("2d");
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-              resolve(canvas.toDataURL("image/jpeg", quality));
-            };
-            img.src = reader.result;
-          };
-          reader.readAsDataURL(file);
-        });
-      }
-
-      const faceCircleFrame = document.getElementById("faceCircleFrame");
-      const videoEl = document.getElementById("faceVideo");
-      const previewEl = document.getElementById("facePreview");
-      const canvasEl = document.getElementById("faceCanvas");
-      const camPlaceholder = document.getElementById("camPlaceholder");
-      const startCamBtn = document.getElementById("startCamBtn");
-      const captureFaceBtn = document.getElementById("captureFaceBtn");
-      const retakeFaceBtn = document.getElementById("retakeFaceBtn");
-      const faceStatus = document.getElementById("faceStatus");
-
-      function stopCamera() {
-        if (cameraStream) {
-          cameraStream.getTracks().forEach(track => track.stop());
-          cameraStream = null;
-        }
-        videoEl.style.display = "none";
-        captureFaceBtn.disabled = true;
-      }
-
-      function clearSpinTimer() {
-        if (spinTimeoutId) {
-          clearTimeout(spinTimeoutId);
-          spinTimeoutId = null;
-        }
-      }
-
-      function resetFaceVerification() {
-        clearSpinTimer();
-        stopCamera();
-        faceVerified = false;
-        isSpinVerifying = false;
-        capturedFaceData = null;
-        completeVerifyBtn.disabled = true;
-        faceCircleFrame.classList.remove("spinning");
-        previewEl.style.display = "none";
-        previewEl.removeAttribute("src");
-        retakeFaceBtn.style.display = "none";
-        startCamBtn.style.display = "inline-flex";
-        camPlaceholder.style.display = "inline";
-        camPlaceholder.textContent = "Camera off";
-        faceStatus.textContent = "Status: Not verified";
-        faceStatus.className = "cam-status";
-      }
-
-      function openFaceVerificationStep() {
-        idStepBox.style.display = "none";
-        faceStepForm.style.display = "flex";
-        authTitle.textContent = "Face verification";
-        authSubtitle.textContent = "Complete the circular face scan to finish.";
-        resetFaceVerification();
-      }
-
-      const idCardInput = document.getElementById("idCardInput");
-      const idPreview = document.getElementById("idPreview");
-      const idPlaceholder = document.getElementById("idPlaceholder");
-      const idStatus = document.getElementById("idStatus");
-
-      idCardInput.addEventListener("change", async e => {
-        const file = e.target.files[0];
-        idStepMsg.textContent = "";
-        if (!file) {
-          idCardData = null;
-          idCardFileName = "";
-          idPreview.style.display = "none";
-          idPlaceholder.style.display = "inline";
-          idStatus.textContent = "Status: Waiting for ID card";
-          idStatus.className = "cam-status";
-          idStatus.style.textAlign = "left";
-          return;
-        }
-        try {
-          idCardFileName = file.name;
-          idCardData = await compressImageFile(file);
-          idPreview.src = idCardData;
-          idPreview.style.display = "block";
-          idPlaceholder.style.display = "none";
-          idStatus.textContent = `Status: ID card uploaded (${file.name}). Moving to face verification...`;
-          idStatus.className = "cam-status positive";
-          idStatus.style.textAlign = "left";
-
-          setTimeout(() => {
-            if (idCardData) openFaceVerificationStep();
-          }, 450);
-        } catch (_) {
-          idStepMsg.textContent = "Could not read ID card image.";
-          idStepMsg.className = "message negative";
-        }
-      });
-
-      startCamBtn.addEventListener("click", async () => {
-        if (isSpinVerifying) return;
-        verifyMsg.textContent = "";
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          faceStatus.textContent = "Status: Camera API not supported in this browser.";
-          faceStatus.className = "cam-status negative";
-          return;
-        }
-        try {
-          stopCamera();
-          previewEl.style.display = "none";
-          camPlaceholder.style.display = "none";
-          cameraStream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: "user", width: { ideal: 480 }, height: { ideal: 480 } },
-            audio: false
-          });
-          videoEl.srcObject = cameraStream;
-          videoEl.style.display = "block";
-          captureFaceBtn.disabled = false;
-          faceStatus.textContent = "Status: Camera ready — press Capture & Verify.";
-          faceStatus.className = "cam-status";
-        } catch (_) {
-          camPlaceholder.style.display = "inline";
-          camPlaceholder.textContent = "Camera unavailable";
-          faceStatus.textContent = "Status: Allow camera access to complete face verification.";
-          faceStatus.className = "cam-status negative";
-        }
-      });
-
-      captureFaceBtn.addEventListener("click", () => {
-        if (!cameraStream || !videoEl.videoWidth || !videoEl.videoHeight || isSpinVerifying) return;
-        canvasEl.width = 360;
-        canvasEl.height = 360;
-        const ctx = canvasEl.getContext("2d");
-        ctx.drawImage(videoEl, 0, 0, canvasEl.width, canvasEl.height);
-        capturedFaceData = canvasEl.toDataURL("image/jpeg", 0.72);
-
-        previewEl.src = capturedFaceData;
-        previewEl.style.display = "block";
-        stopCamera();
-
-        clearSpinTimer();
-        isSpinVerifying = true;
-        faceVerified = false;
-        completeVerifyBtn.disabled = true;
-        startCamBtn.style.display = "none";
-        captureFaceBtn.disabled = true;
-        faceCircleFrame.classList.add("spinning");
-        faceStatus.textContent = "Status: Turning in circle to verify face...";
-        faceStatus.className = "cam-status";
-
-        spinTimeoutId = setTimeout(() => {
-          faceCircleFrame.classList.remove("spinning");
-          isSpinVerifying = false;
-          faceVerified = true;
-          completeVerifyBtn.disabled = false;
-          retakeFaceBtn.style.display = "inline-flex";
-          faceStatus.textContent = "Status: Face verified.";
-          faceStatus.className = "cam-status positive";
-        }, 2200);
-      });
-
-      retakeFaceBtn.addEventListener("click", () => {
-        if (isSpinVerifying) return;
-        resetFaceVerification();
-        startCamBtn.click();
-      });
-
-      signupModeBtn.addEventListener("click", () => {
-        mode = "signup";
-        signupModeBtn.classList.add("active");
-        loginModeBtn.classList.remove("active");
-        nameGroup.style.display = "block";
-        dobGroup.style.display = "block";
-        pwRulesBox.style.display = "grid";
-        fullNameInput.required = true;
-        dobInput.required = true;
-        passwordInput.minLength = 8;
-        authTitle.textContent = "Create your trading account";
-        authSubtitle.textContent = "Enter your details to begin account registration.";
-        submitAuthBtn.textContent = "Create Account";
-        authMsg.textContent = "";
-        checkPasswordRules(passwordInput.value);
-      });
-
-      loginModeBtn.addEventListener("click", () => {
-        mode = "login";
-        loginModeBtn.classList.add("active");
-        signupModeBtn.classList.remove("active");
-        nameGroup.style.display = "none";
-        dobGroup.style.display = "none";
-        pwRulesBox.style.display = "none";
-        fullNameInput.required = false;
-        dobInput.required = false;
-        passwordInput.minLength = 4;
-        clearSpinTimer();
-        stopCamera();
-        authTitle.textContent = "Sign in to your account";
-        authSubtitle.textContent = "Access your trading balance and permanent ledger.";
-        submitAuthBtn.textContent = "Sign In";
-        authMsg.textContent = "";
-      });
-
-      authForm.addEventListener("submit", e => {
-        e.preventDefault();
-        const fullName = fullNameInput.value.trim();
-        const email = emailInput.value.trim();
-        const password = passwordInput.value;
-
-        if (mode === "login") {
-          const res = Northstar.loginAccount(email, password);
-          if (!res.ok) {
-            authMsg.textContent = res.msg;
-            authMsg.className = "message negative";
-            return;
-          }
-          window.location.href = "dashboard.html";
-          return;
-        }
-
-        const age = calculateAge(dobInput.value);
-        if (age < 0) {
-          authMsg.textContent = "Please enter a valid date of birth.";
-          authMsg.className = "message negative";
-          return;
-        }
-        if (age < 18) {
-          authMsg.textContent = "You must be at least 18 years old to create an account.";
-          authMsg.className = "message negative";
-          return;
-        }
-        if (!checkPasswordRules(password)) {
-          authMsg.textContent = "Password must be at least 8 characters and include uppercase, lowercase, a number, and a symbol.";
-          authMsg.className = "message negative";
-          return;
-        }
-
-        pendingSignup = {
-          fullName,
-          dob: dobInput.value,
-          age,
-          email,
-          password
-        };
-
-        authMsg.textContent = "";
-        authForm.style.display = "none";
-        authTabs.style.display = "none";
-        faceStepForm.style.display = "none";
-        idStepBox.style.display = "flex";
-        authTitle.textContent = "Upload your ID card";
-        authSubtitle.textContent = "Upload your ID card first, then complete face verification.";
-      });
-
-      document.getElementById("backToDetailsBtn").addEventListener("click", () => {
-        idStepMsg.textContent = "";
-        idStepBox.style.display = "none";
-        authForm.style.display = "flex";
-        authTabs.style.display = "grid";
-        authTitle.textContent = "Create your trading account";
-        authSubtitle.textContent = "Enter your details to begin account registration.";
-      });
-
-      document.getElementById("backToIdBtn").addEventListener("click", () => {
-        if (isSpinVerifying) return;
-        resetFaceVerification();
-        verifyMsg.textContent = "";
-        faceStepForm.style.display = "none";
-        idStepBox.style.display = "flex";
-        authTitle.textContent = "Upload your ID card";
-        authSubtitle.textContent = "Upload your ID card first, then complete face verification.";
-      });
-
-      faceStepForm.addEventListener("submit", e => {
-        e.preventDefault();
-        if (!pendingSignup) return;
-
-        if (!idCardData) {
-          verifyMsg.textContent = "Please upload your ID card first.";
-          verifyMsg.className = "message negative";
-          return;
-        }
-        if (isSpinVerifying || !faceVerified || !capturedFaceData) {
-          verifyMsg.textContent = "Please wait for the circular face verification to finish first.";
-          verifyMsg.className = "message negative";
-          return;
-        }
-
-        const res = Northstar.registerAccount(
-          pendingSignup.fullName,
-          pendingSignup.email,
-          pendingSignup.password
-        );
-
-        if (!res.ok) {
-          verifyMsg.textContent = res.msg;
-          verifyMsg.className = "message negative";
-          return;
-        }
-
-        if (Northstar.state.account) {
-          Northstar.state.account.dob = pendingSignup.dob;
-          Northstar.state.account.ageAtSignup = pendingSignup.age;
-          Northstar.state.account.idCardVerified = true;
-          Northstar.state.account.idCardFileName = idCardFileName;
-          Northstar.state.account.idCardImage = idCardData;
-          Northstar.state.account.faceVerified = true;
-          Northstar.state.account.faceImage = capturedFaceData;
-          Northstar.state.account.verifiedAt = new Date().toISOString();
-          Northstar.persistCurrentAccount();
-        }
-
-        window.location.href = "dashboard.html";
-      });
-    })();
-  </script>
 </body>
 </html>
