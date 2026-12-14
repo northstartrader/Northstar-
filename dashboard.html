@@ -1,736 +1,134 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Overview — Northstar</title>
-  <link rel="stylesheet" href="styles.css">
-  <style>
-    .terminal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      background: #0b0f17;
-      border-bottom: 1px solid var(--border);
-      flex-wrap: wrap;
-    }
-    .terminal-symbol-group {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .terminal-date-tag {
-      font-size: 0.76rem;
-      color: var(--muted);
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-    .terminal-subtabs {
-      display: flex;
-      gap: 6px;
-      padding: 8px 14px;
-      background: #0d121b;
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-    }
-    .subtab-btn {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .subtab-btn.active {
-      background: var(--panel-2);
-      border-color: var(--border);
-      color: #fff;
-    }
-    .chart-toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 12px;
-      border-bottom: 1px solid var(--border);
-      background: #0c1119;
-      flex-wrap: wrap;
-    }
-    .toolbar-left {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-    .tool-chip {
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      border-radius: 6px;
-      padding: 4px 9px;
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-    .tool-chip.active {
-      border-color: var(--accent);
-      background: rgba(139, 124, 255, 0.18);
-      color: #fff;
-    }
-    .candle-workspace {
-      display: grid;
-      grid-template-columns: 42px minmax(0, 1fr) 74px;
-      background: #090d14;
-      min-height: 310px;
-    }
-    .draw-rail {
-      border-right: 1px solid rgba(255, 255, 255, 0.06);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 8px 4px;
-      gap: 6px;
-      background: #0b0f17;
-    }
-    .rail-btn {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      font-size: 0.8rem;
-      display: grid;
-      place-items: center;
-    }
-    .rail-btn:hover,
-    .rail-btn.active {
-      background: rgba(139, 124, 255, 0.16);
-      border-color: rgba(139, 124, 255, 0.45);
-      color: #fff;
-    }
-    .candle-center {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .candle-hud {
-      padding: 8px 12px 0;
-      font-size: 0.78rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      z-index: 2;
-    }
-    #candleCanvas {
-      width: 100%;
-      height: 255px;
-      display: block;
-      cursor: crosshair;
-    }
-    .price-axis {
-      border-left: 1px solid rgba(255, 255, 255, 0.06);
-      padding: 10px 6px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      font-size: 0.7rem;
-      color: var(--muted);
-      background: #0b0f17;
-      text-align: right;
-    }
-    .price-axis .current-price-tag {
-      background: #e35366;
-      color: #fff;
-      font-weight: 700;
-      padding: 2px 5px;
-      border-radius: 4px;
-    }
-    .price-axis .current-price-tag.up {
-      background: #16a374;
-    }
-    .time-axis {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 12px 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.72rem;
-      color: var(--muted);
-      background: #0b0f17;
-    }
-    .candle-tooltip {
-      position: absolute;
-      top: 34px;
-      right: 10px;
-      background: rgba(13, 18, 27, 0.95);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.74rem;
-      color: var(--text);
-      pointer-events: none;
-      display: none;
-      line-height: 1.45;
-      z-index: 4;
-    }
-    .subtab-note-box {
-      padding: 16px;
-      font-size: 0.84rem;
-      color: var(--muted);
-      line-height: 1.55;
-    }
-    @media (max-width: 640px) {
-      .candle-workspace {
-        grid-template-columns: 34px minmax(0, 1fr) 62px;
-      }
-      .price-axis {
-        font-size: 0.64rem;
-        padding: 8px 4px;
-      }
-    }
-  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northstar — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div class="app">
-    <aside id="sidebar"></aside>
-    <main>
-      <header id="topbar" class="topbar"></header>
-      <section id="summaryGrid" class="summary-grid"></section>
+<body class="bg-[#070911] text-slate-200 min-h-screen">
 
-      <section class="workspace">
-        <div>
-          <div class="panel chart-panel" style="margin-top:0;">
-            <div class="terminal-top">
-              <div class="terminal-symbol-group">
-                <div class="selected-asset">
-                  <span id="selectedIcon" class="coin">N</span>
-                  <div>
-                    <div class="selected-title" id="selectedName">NVIDIA</div>
-                    <div class="subtitle" id="selectedSymbol">NVDA · Stock · Live Feed</div>
-                  </div>
-                </div>
-                <span id="terminalDateTag" class="terminal-date-tag">LIVE SESSION</span>
-              </div>
-              <div style="text-align:right;">
-                <div class="selected-price" id="selectedPrice" style="font-size:1.15rem;">$875.28</div>
-                <div class="subtitle" id="selectedChange" style="margin-top:0;">+2.41% today</div>
-              </div>
-            </div>
+  <div class="flex min-h-screen">
 
-            <div class="terminal-subtabs" id="terminalSubtabs">
-              <button type="button" class="subtab-btn" data-subtab="Overview">Overview</button>
-              <button type="button" class="subtab-btn active" data-subtab="Chart">Chart</button>
-              <button type="button" class="subtab-btn" data-subtab="Trades">Trades</button>
-              <button type="button" class="subtab-btn" data-subtab="Risk">Risk</button>
-              <button type="button" class="subtab-btn" data-subtab="Notes">Notes</button>
-            </div>
-
-            <div id="chartTabView">
-              <div class="chart-toolbar">
-                <div class="toolbar-left">
-                  <button type="button" class="tool-chip range active" data-range="1D">1D</button>
-                  <button type="button" class="tool-chip range" data-range="1W">1W</button>
-                  <button type="button" class="tool-chip range" data-range="1M">1M</button>
-                  <button type="button" class="tool-chip range" data-range="1Y">1Y</button>
-                  <button type="button" id="maToggleBtn" class="tool-chip active">MA (10)</button>
-                </div>
-                <button type="button" id="resetViewBtn" class="tool-chip">Reset View</button>
-              </div>
-
-              <div class="candle-workspace">
-                <div class="draw-rail" aria-label="Chart drawing tools">
-                  <button type="button" class="rail-btn active" data-tool="cross" title="Crosshair">+</button>
-                  <button type="button" class="rail-btn" data-tool="trend" title="Trendline">╱</button>
-                  <button type="button" class="rail-btn" data-tool="fib" title="Levels">≡</button>
-                  <button type="button" class="rail-btn" data-tool="brush" title="Highlight">✎</button>
-                  <button type="button" class="rail-btn" data-tool="text" title="Label">T</button>
-                  <button type="button" class="rail-btn" data-tool="measure" title="Range">📏</button>
-                  <button type="button" class="rail-btn" data-tool="zoom" title="Zoom">🔍</button>
-                  <button type="button" class="rail-btn" data-tool="clear" title="Clear">🗑</button>
-                </div>
-
-                <div class="candle-center">
-                  <div class="candle-hud">
-                    <span id="hudCloseLabel" class="positive">Last: $875.28</span>
-                    <span id="hudOhlc" class="subtitle" style="margin:0;">O: — · H: — · L: — · C: —</span>
-                  </div>
-                  <div id="candleTooltip" class="candle-tooltip"></div>
-                  <canvas id="candleCanvas"></canvas>
-                  <div id="timeAxis" class="time-axis"></div>
-                </div>
-
-                <div id="priceAxis" class="price-axis"></div>
-              </div>
-            </div>
-
-            <div id="secondaryTabView" class="subtab-note-box" style="display:none;"></div>
+    <!-- Left Sidebar (Desktop) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-[#0b0e19] border-r border-[#171c2e] p-5 justify-between shrink-0">
+      <div>
+        <div class="flex items-center gap-2.5 mb-8">
+          <div class="w-8 h-8 rounded-lg bg-[#5b46f6]/20 border border-[#5b46f6]/40 text-[#7c69ef] flex items-center justify-center font-bold">
+            <i class="fa-solid fa-compass"></i>
           </div>
-
-          <div class="panel history">
-            <div class="panel-head">
-              <div class="panel-title">Markets</div>
-              <div class="market-tabs">
-                <button class="tab active" data-market="All">All</button>
-                <button class="tab" data-market="Stocks">Stocks</button>
-                <button class="tab" data-market="Crypto">Crypto</button>
-                <button class="tab" data-market="Forex">Forex</button>
-              </div>
-            </div>
-            <div class="search-wrap" style="padding-bottom:0;">
-              <input id="search" class="search" type="search" placeholder="Search name or symbol…">
-            </div>
-            <div id="assetList" class="asset-list"></div>
-          </div>
-
-          <div class="panel history">
-            <div class="panel-head">
-              <div class="panel-title">Recent permanent trades</div>
-              <a href="activity.html" class="mini-btn">Full history</a>
-            </div>
-            <div id="historyList" class="history-list"></div>
-          </div>
+          <span class="font-bold text-lg tracking-tight text-white">Northstar<span class="text-[#6c5ce7]">.</span></span>
         </div>
 
-        <div class="panel trade-panel">
-          <div class="panel-head"><div class="panel-title">Place a trade</div><span class="subtitle">Market order</span></div>
-          <div class="trade-body">
-            <div class="side-toggle">
-              <button id="buyTab" class="active buy">Buy</button>
-              <button id="sellTab" class="sell">Sell</button>
-            </div>
-            <div class="field-header">
-              <label class="field-label" for="quantity">Quantity</label>
-              <button type="button" id="maxBtn" class="max-btn">Max</button>
-            </div>
-            <div class="input-row">
-              <input id="quantity" type="number" min="0" step="any" value="1">
-              <span class="input-suffix" id="quantityUnit">shares</span>
-            </div>
-            <div class="trade-info"><span>Estimated total</span><strong id="estimatedTotal">$875.28</strong></div>
-            <div class="trade-info"><span>Available cash</span><strong id="availableCash">$0.00</strong></div>
-            <div class="trade-info"><span>Current holding</span><strong id="currentHolding">0 shares</strong></div>
-            <button id="tradeButton" class="trade-button">Buy NVDA</button>
-            <div id="tradeMessage" class="message" aria-live="polite"></div>
+        <nav class="space-y-1 text-sm">
+          <a href="dashboard.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg bg-[#5b46f6]/15 text-[#8b78ff] font-medium">
+            <i class="fa-solid fa-table-cells-large w-4"></i> Dashboard
+          </a>
+          <a href="portfolio.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-briefcase w-4"></i> Portfolio
+          </a>
+          <a href="market.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-chart-line w-4"></i> Market
+          </a>
+          <a href="deposit.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-arrow-down-to-bracket w-4"></i> Deposit
+          </a>
+          <a href="withdraw.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-arrow-up-from-bracket w-4"></i> Withdraw
+          </a>
+          <a href="activity.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-clock-rotate-left w-4"></i> Activity
+          </a>
+          <a href="support.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-headset w-4"></i> Support
+          </a>
+          <a href="settings.html" class="flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/5 transition">
+            <i class="fa-solid fa-gear w-4"></i> Settings
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-4 border-t border-[#171c2e]">
+        <button type="button" id="logout-btn" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm text-rose-400 hover:bg-rose-500/10 transition">
+          <i class="fa-solid fa-right-from-bracket w-4"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header -->
+      <header class="h-16 bg-[#0b0e19] border-b border-[#171c2e] px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
+        <div class="flex items-center gap-3">
+          <div class="lg:hidden w-8 h-8 rounded-lg bg-[#5b46f6]/20 text-[#7c69ef] flex items-center justify-center font-bold">
+            <i class="fa-solid fa-compass"></i>
           </div>
+          <h1 id="user-greeting" class="text-base sm:text-lg font-semibold text-white">Hello, Trader</h1>
         </div>
-      </section>
-    </main>
-  </div>
 
-  <script src="app.js"></script>
-  <script>
-    (async () => {
-      if (typeof Northstar.initEntryDelay === "function") {
-        await Northstar.initEntryDelay(10);
-      }
-      if (!Northstar.initSession()) return;
-      Northstar.renderShell("dashboard", null, "Live candlestick chart, portfolio valuation, and permanent trade execution.");
+        <div class="flex items-center gap-3">
+          <a href="support.html" class="w-9 h-9 rounded-lg bg-[#121626] border border-[#1d243b] flex items-center justify-center text-slate-300 hover:text-white transition" title="Support">
+            <i class="fa-regular fa-bell text-sm"></i>
+          </a>
+          <a href="settings.html" class="w-9 h-9 rounded-full bg-[#5b46f6]/25 border border-[#5b46f6]/50 text-[#a596ff] font-semibold text-xs flex items-center justify-center">
+            <span id="user-initials">NS</span>
+          </a>
+          <button type="button" id="logout-btn-mobile" class="lg:hidden px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-400 text-xs font-medium">
+            Out
+          </button>
+        </div>
+      </header>
 
-      const params = new URLSearchParams(window.location.search);
-      const reqSym = params.get("symbol");
-      let selected = Northstar.state.assets.find(a => a.symbol === reqSym) || Northstar.state.assets[0];
-      let activeMarket = "All";
-      let activeRange = "1D";
-      let activeSubtab = "Chart";
-      let showMA = true;
-      let activeTool = "cross";
-      let side = "buy";
-      let candles = [];
-      let hoverIndex = -1;
+      <!-- Mobile Quick Nav -->
+      <div class="flex lg:hidden gap-2 overflow-x-auto px-4 py-2.5 bg-[#0b0e19] border-b border-[#171c2e] text-xs shrink-0">
+        <a href="dashboard.html" class="px-3 py-1.5 rounded-full bg-[#5b46f6] text-white font-medium whitespace-nowrap">Dashboard</a>
+        <a href="portfolio.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Portfolio</a>
+        <a href="market.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Market</a>
+        <a href="deposit.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Deposit</a>
+        <a href="withdraw.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Withdraw</a>
+        <a href="activity.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Activity</a>
+        <a href="support.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Support</a>
+        <a href="settings.html" class="px-3 py-1.5 rounded-full bg-[#121626] text-slate-300 whitespace-nowrap">Settings</a>
+      </div>
 
-      const canvas = document.getElementById("candleCanvas");
-      const ctx = canvas.getContext("2d");
-      const tooltipEl = document.getElementById("candleTooltip");
+      <!-- Dashboard Grid -->
+      <main class="p-4 sm:p-6 space-y-6 max-w-7xl w-full mx-auto">
 
-      function buildCandlesFromSeries(series) {
-        if (!Array.isArray(series) || !series.length) return [];
-        const list = [];
-        for (let i = 0; i < series.length; i++) {
-          const close = Number(series[i].price);
-          const open = i === 0 ? close * (1 + (Math.random() - 0.5) * 0.003) : Number(series[i - 1].price);
-          const bodyHigh = Math.max(open, close);
-          const bodyLow = Math.min(open, close);
-          const spread = Math.max(bodyHigh - bodyLow, close * 0.0012);
-          const high = bodyHigh + spread * (0.25 + Math.random() * 0.75);
-          const low = Math.max(0.0001, bodyLow - spread * (0.25 + Math.random() * 0.75));
-          list.push({
-            open,
-            high,
-            low,
-            close,
-            label: series[i].label || `#${i + 1}`
-          });
-        }
-        return list;
-      }
+        <!-- Top Row: Total Portfolio + Quick Actions -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
-      function drawCandlesticks() {
-        candles = buildCandlesFromSeries(selected.series || []);
-        const rect = canvas.getBoundingClientRect();
-        const width = Math.max(260, Math.floor(rect.width || 620));
-        const height = Math.max(200, Math.floor(rect.height || 255));
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = Math.floor(width * dpr);
-        canvas.height = Math.floor(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, width, height);
-
-        if (!candles.length) return;
-
-        const visible = candles.slice(-36);
-        const highs = visible.map(c => c.high);
-        const lows = visible.map(c => c.low);
-        const maxP = Math.max(...highs);
-        const minP = Math.min(...lows);
-        const span = maxP - minP || 1;
-        const padTop = 14;
-        const padBottom = 14;
-        const plotH = height - padTop - padBottom;
-
-        const priceToY = p => padTop + ((maxP - p) / span) * plotH;
-
-        // Horizontal grid lines
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.06)";
-        ctx.lineWidth = 1;
-        for (let g = 0; g <= 4; g++) {
-          const gy = padTop + (plotH / 4) * g;
-          ctx.beginPath();
-          ctx.moveTo(0, gy);
-          ctx.lineTo(width, gy);
-          ctx.stroke();
-        }
-
-        const slotW = width / visible.length;
-        const bodyW = Math.max(4, Math.min(14, slotW * 0.62));
-        const maPoints = [];
-
-        visible.forEach((c, idx) => {
-          const cx = idx * slotW + slotW / 2;
-          const isBull = c.close >= c.open;
-          const color = isBull ? "#16a374" : "#e35366";
-
-          // Wick
-          ctx.strokeStyle = color;
-          ctx.lineWidth = 1.4;
-          ctx.beginPath();
-          ctx.moveTo(cx, priceToY(c.high));
-          ctx.lineTo(cx, priceToY(c.low));
-          ctx.stroke();
-
-          // Candle body
-          const yOpen = priceToY(c.open);
-          const yClose = priceToY(c.close);
-          const topY = Math.min(yOpen, yClose);
-          const rawH = Math.abs(yClose - yOpen);
-          const bodyH = Math.max(2, rawH);
-
-          ctx.fillStyle = color;
-          ctx.fillRect(cx - bodyW / 2, topY, bodyW, bodyH);
-
-          if (showMA && idx >= 4) {
-            const slice = visible.slice(Math.max(0, idx - 9), idx + 1);
-            const avg = slice.reduce((sum, item) => sum + item.close, 0) / slice.length;
-            maPoints.push({ x: cx, y: priceToY(avg) });
-          }
-        });
-
-        if (showMA && maPoints.length > 1) {
-          ctx.strokeStyle = "#8b7cff";
-          ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          maPoints.forEach((pt, i) => {
-            if (i === 0) ctx.moveTo(pt.x, pt.y);
-            else ctx.lineTo(pt.x, pt.y);
-          });
-          ctx.stroke();
-        }
-
-        // Right price axis
-        const axisEl = document.getElementById("priceAxis");
-        const levels = [maxP, maxP - span * 0.25, maxP - span * 0.5, maxP - span * 0.75, minP];
-        const lastCandle = visible[visible.length - 1];
-        const lastUp = lastCandle.close >= lastCandle.open;
-        axisEl.innerHTML = levels.map((val, idx) => {
-          const formatted = Northstar.formatPriceValue(val, selected.market);
-          if (idx === 2) {
-            return `<span class="current-price-tag ${lastUp ? "up" : ""}">${Northstar.formatPriceValue(lastCandle.close, selected.market)}</span>`;
-          }
-          return `<span>${formatted}</span>`;
-        }).join("");
-
-        // Bottom time axis
-        const timeEl = document.getElementById("timeAxis");
-        const pick = [0, Math.floor(visible.length * 0.33), Math.floor(visible.length * 0.66), visible.length - 1];
-        timeEl.innerHTML = [...new Set(pick.map(i => visible[i]?.label).filter(Boolean))]
-          .map(lbl => `<span>${lbl}</span>`)
-          .join("");
-
-        // HUD
-        const hudClose = document.getElementById("hudCloseLabel");
-        hudClose.textContent = `Last: ${Northstar.formatPriceValue(lastCandle.close, selected.market)}`;
-        hudClose.className = lastUp ? "positive" : "negative";
-
-        const activeC = hoverIndex >= 0 && visible[hoverIndex] ? visible[hoverIndex] : lastCandle;
-        document.getElementById("hudOhlc").textContent =
-          `O: ${Northstar.formatPriceValue(activeC.open, selected.market)} · ` +
-          `H: ${Northstar.formatPriceValue(activeC.high, selected.market)} · ` +
-          `L: ${Northstar.formatPriceValue(activeC.low, selected.market)} · ` +
-          `C: ${Northstar.formatPriceValue(activeC.close, selected.market)}`;
-
-        if (hoverIndex >= 0 && visible[hoverIndex]) {
-          const hx = hoverIndex * slotW + slotW / 2;
-          const hy = priceToY(activeC.close);
-          ctx.strokeStyle = "rgba(139, 124, 255, 0.55)";
-          ctx.setLineDash([4, 4]);
-          ctx.beginPath();
-          ctx.moveTo(hx, 0);
-          ctx.lineTo(hx, height);
-          ctx.moveTo(0, hy);
-          ctx.lineTo(width, hy);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-      }
-
-      canvas.addEventListener("mousemove", e => {
-        if (!candles.length) return;
-        const visible = candles.slice(-36);
-        const rect = canvas.getBoundingClientRect();
-        const relX = e.clientX - rect.left;
-        const idx = Math.max(0, Math.min(visible.length - 1, Math.floor((relX / rect.width) * visible.length)));
-        hoverIndex = idx;
-        const c = visible[idx];
-        tooltipEl.style.display = "block";
-        tooltipEl.innerHTML =
-          `<div><strong>${c.label}</strong></div>` +
-          `<div>O: ${Northstar.formatPriceValue(c.open, selected.market)}</div>` +
-          `<div>H: ${Northstar.formatPriceValue(c.high, selected.market)}</div>` +
-          `<div>L: ${Northstar.formatPriceValue(c.low, selected.market)}</div>` +
-          `<div>C: ${Northstar.formatPriceValue(c.close, selected.market)}</div>`;
-        drawCandlesticks();
-      });
-
-      canvas.addEventListener("mouseleave", () => {
-        hoverIndex = -1;
-        tooltipEl.style.display = "none";
-        drawCandlesticks();
-      });
-
-      function renderSubtabView() {
-        const chartView = document.getElementById("chartTabView");
-        const secView = document.getElementById("secondaryTabView");
-        if (activeSubtab === "Chart") {
-          chartView.style.display = "block";
-          secView.style.display = "none";
-          drawCandlesticks();
-          return;
-        }
-        chartView.style.display = "none";
-        secView.style.display = "block";
-        const held = Northstar.state.account.positions[selected.symbol]?.qty || 0;
-        if (activeSubtab === "Overview") {
-          secView.innerHTML = `<strong>${selected.name} (${selected.symbol})</strong> — Market: ${selected.market}, Current Price: ${Northstar.formatPrice(selected)}, 24h Change: ${selected.change >= 0 ? "+" : ""}${selected.change.toFixed(2)}%.`;
-        } else if (activeSubtab === "Trades") {
-          const symTrades = Northstar.state.account.trades.filter(t => t.symbol === selected.symbol);
-          secView.innerHTML = symTrades.length
-            ? symTrades.slice(0, 5).map(t => `<div><strong>${t.side.toUpperCase()}</strong> ${t.quantity} ${t.unit} @ ${Northstar.money(t.exec_price)} (${new Date(t.created_at).toLocaleString()})</div>`).join("")
-            : `No executed trades yet for ${selected.symbol}.`;
-        } else if (activeSubtab === "Risk") {
-          secView.innerHTML = `Available Cash: <strong>${Northstar.money(Northstar.state.account.balance)}</strong> · Current ${selected.symbol} Position: <strong>${held} ${selected.unit}</strong>.`;
-        } else {
-          secView.innerHTML = `Use the order ticket on the right to place market Buy or Sell orders for <strong>${selected.symbol}</strong>. All completed trades are saved permanently.`;
-        }
-      }
-
-      function renderAssets() {
-        const query = document.getElementById("search").value.trim().toLowerCase();
-        const filtered = Northstar.state.assets.filter(a =>
-          (activeMarket === "All" || a.market === activeMarket) &&
-          (a.name.toLowerCase().includes(query) || a.symbol.toLowerCase().includes(query))
-        );
-
-        document.getElementById("assetList").innerHTML = filtered.length
-          ? filtered.map(asset => `
-            <button class="asset-row ${selected.symbol === asset.symbol ? "selected" : ""}" data-symbol="${asset.symbol}">
-              <span class="asset-name">
-                <span class="coin" style="background:${asset.color}">${asset.icon}</span>
-                <span class="asset-label">
-                  <span class="asset-symbol">${asset.symbol}</span>
-                  <span class="asset-full">${asset.name}</span>
-                </span>
-              </span>
-              <span class="asset-price">${Northstar.formatPrice(asset)}</span>
-              <span class="asset-change ${asset.change >= 0 ? "positive" : "negative"}">${asset.change >= 0 ? "+" : ""}${asset.change.toFixed(2)}%</span>
-            </button>`).join("")
-          : '<div class="empty">No matching assets found.</div>';
-
-        document.querySelectorAll(".asset-row").forEach(row => {
-          row.addEventListener("click", async () => {
-            selected = Northstar.state.assets.find(a => a.symbol === row.dataset.symbol);
-            updateSelected();
-            renderAssets();
-            await Northstar.loadAssetChart(selected, activeRange);
-            renderSubtabView();
-          });
-        });
-      }
-
-      function updateSelected() {
-        document.getElementById("selectedIcon").textContent = selected.icon;
-        document.getElementById("selectedIcon").style.background = selected.color;
-        document.getElementById("selectedName").textContent = selected.name;
-        document.getElementById("selectedSymbol").textContent = `${selected.symbol} · ${Northstar.marketSingular[selected.market]} · Live Feed`;
-        document.getElementById("selectedPrice").textContent = Northstar.formatPrice(selected);
-
-        const change = document.getElementById("selectedChange");
-        change.textContent = `${selected.change >= 0 ? "+" : ""}${selected.change.toFixed(2)}% today`;
-        change.className = `subtitle ${selected.change >= 0 ? "positive" : "negative"}`;
-        document.getElementById("quantityUnit").textContent = selected.unit;
-
-        updateTradePanel();
-        renderSubtabView();
-      }
-
-      function updateTradePanel() {
-        const qty = Math.max(0, Number(document.getElementById("quantity").value) || 0);
-        const held = Northstar.state.account.positions[selected.symbol]?.qty || 0;
-        const cash = Number(Northstar.state.account.balance) || 0;
-
-        document.getElementById("estimatedTotal").textContent = Northstar.money(qty * selected.price);
-        document.getElementById("availableCash").textContent = Northstar.money(cash);
-        document.getElementById("currentHolding").textContent = `${held} ${selected.unit}`;
-
-        const btn = document.getElementById("tradeButton");
-        btn.textContent = `${side === "buy" ? "Buy" : "Sell"} ${selected.symbol}`;
-        btn.className = `trade-button ${side === "sell" ? "sell" : ""}`;
-      }
-
-      function renderHistory() {
-        const list = Northstar.state.account.trades;
-        const el = document.getElementById("historyList");
-        if (!list.length) {
-          el.innerHTML = '<div class="empty">No trades executed yet. Go to Deposit &amp; Withdraw to fund your account first.</div>';
-          return;
-        }
-        el.innerHTML = list.slice(0, 5).map(item => `
-          <div class="history-row">
-            <div>
-              <strong class="${item.side === "buy" ? "positive" : "negative"}">${item.side.toUpperCase()} ${item.symbol}</strong>
-              <div class="history-meta">${item.quantity} ${item.unit} · ${new Date(item.created_at).toLocaleString()}</div>
+          <!-- Total Balance Card -->
+          <div class="lg:col-span-7 rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-[#17142e] via-[#121528] to-[#0c0f1d] border border-[#232847] flex flex-col justify-between">
+            <div class="flex items-start justify-between gap-4">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-slate-400 font-medium">Total Portfolio Value</p>
+                <h2 id="total-balance" class="text-3xl sm:text-4xl font-bold text-white mt-1.5">$0.00</h2>
+                <div class="flex items-center gap-2 mt-2 text-xs">
+                  <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 font-medium">+4.28%</span>
+                  <span class="text-slate-400">Cash Available: <strong id="cash-balance" class="text-slate-200">$0.00</strong></span>
+                </div>
+              </div>
+              <div class="w-28 sm:w-36 h-16">
+                <canvas id="heroSparkline"></canvas>
+              </div>
             </div>
-            <strong>${Northstar.money(item.total)}</strong>
-          </div>`).join("");
-      }
+          </div>
 
-      document.querySelectorAll(".subtab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".subtab-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          activeSubtab = btn.dataset.subtab;
-          renderSubtabView();
-        });
-      });
-
-      document.querySelectorAll(".rail-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".rail-btn").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          activeTool = btn.dataset.tool;
-        });
-      });
-
-      document.getElementById("maToggleBtn").addEventListener("click", e => {
-        showMA = !showMA;
-        e.currentTarget.classList.toggle("active", showMA);
-        drawCandlesticks();
-      });
-
-      document.getElementById("resetViewBtn").addEventListener("click", async () => {
-        hoverIndex = -1;
-        tooltipEl.style.display = "none";
-        await Northstar.loadAssetChart(selected, activeRange);
-        drawCandlesticks();
-      });
-
-      document.querySelectorAll(".tab").forEach(tab => {
-        tab.addEventListener("click", () => {
-          document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-          tab.classList.add("active");
-          activeMarket = tab.dataset.market;
-          renderAssets();
-        });
-      });
-
-      document.querySelectorAll(".range").forEach(btn => {
-        btn.addEventListener("click", async () => {
-          document.querySelectorAll(".range").forEach(b => b.classList.remove("active"));
-          btn.classList.add("active");
-          activeRange = btn.dataset.range;
-          await Northstar.loadAssetChart(selected, activeRange);
-          drawCandlesticks();
-        });
-      });
-
-      document.getElementById("search").addEventListener("input", renderAssets);
-      document.getElementById("quantity").addEventListener("input", updateTradePanel);
-
-      document.getElementById("maxBtn").addEventListener("click", () => {
-        const input = document.getElementById("quantity");
-        const cash = Number(Northstar.state.account.balance) || 0;
-        if (side === "buy") {
-          const max = cash / selected.price;
-          input.value = selected.market === "Stocks" ? Math.floor(max) : Math.floor(max * 10000) / 10000;
-        } else {
-          input.value = Northstar.state.account.positions[selected.symbol]?.qty || 0;
-        }
-        updateTradePanel();
-      });
-
-      document.getElementById("buyTab").addEventListener("click", () => {
-        side = "buy";
-        document.getElementById("buyTab").classList.add("active");
-        document.getElementById("sellTab").classList.remove("active");
-        updateTradePanel();
-      });
-
-      document.getElementById("sellTab").addEventListener("click", () => {
-        side = "sell";
-        document.getElementById("sellTab").classList.add("active");
-        document.getElementById("buyTab").classList.remove("active");
-        updateTradePanel();
-      });
-
-      document.getElementById("tradeButton").addEventListener("click", () => {
-        const res = Northstar.executeTrade(selected.symbol, side, document.getElementById("quantity").value);
-        const msg = document.getElementById("tradeMessage");
-        msg.textContent = res.msg;
-        msg.className = `message ${res.ok ? "positive" : "negative"}`;
-      });
-
-      window.addEventListener("resize", () => {
-        if (activeSubtab === "Chart") drawCandlesticks();
-      });
-
-      function refreshAll() {
-        Northstar.renderSummaryCards();
-        renderAssets();
-        updateSelected();
-        renderHistory();
-      }
-
-      Northstar.onUpdate(refreshAll);
-      refreshAll();
-      await Northstar.loadAssetChart(selected, activeRange);
-      drawCandlesticks();
-    })();
-  </script>
-</body>
-</html>
+          <!-- Quick Action Buttons -->
+          <div class="lg:col-span-5 rounded-2xl p-5 sm:p-6 bg-[#0b0e19] border border-[#171c2e] flex flex-col justify-between">
+            <p class="text-xs uppercase tracking-wider text-slate-400 font-medium mb-3">Quick Actions</p>
+            <div class="grid grid-cols-2 gap-3">
+              <button type="button" onclick="openActionModal('Buy')" class="glow-btn py-3 px-4 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2">
+                <i class="fa-solid fa-plus text-xs"></i> Buy Asset
+              </button>
+              <button type="button" onclick="openActionModal('Sell')" class="py-3 px-4 rounded-xl text-sm font-semibold text-white bg-[#121626] border border-[#232c47] hover:border-rose-400/60 transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-minus text-xs text-rose-400"></i> Sell Asset
+              </button>
+              <a href="deposit.html" class="py-3 px-4 rounded-xl text-sm font-semibold text-slate-200 bg-[#121626] border border-[#1d243b] hover:border-[#5b46f6] transition flex items-center justify-center gap-2">
+                <i class="fa-solid fa-arrow-down text-xs text-emerald-400"></i> Deposit
+              </a>
+              <a href="withdraw.html" class="py-3 px-4 rounded-xl text-sm font-semibold text-slate-200 bg-[#12162
