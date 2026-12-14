@@ -287,4 +287,31 @@
       <form id="otp-verify-form" class="space-y-5">
         <div class="flex items-center justify-center gap-3">
           <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="0" required />
-          
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="1" required />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="2" required />
+          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="3" required />
+        </div>
+
+        <p id="otp-error" class="text-xs text-rose-400 font-medium hidden"></p>
+
+        <button type="submit" id="otp-submit-btn" class="glow-btn w-full py-3.5 rounded-lg font-semibold text-base text-white">
+          Submit
+        </button>
+      </form>
+
+      <div class="mt-5 text-xs text-slate-400">
+        <span>Didn’t receive code? </span>
+        <button type="button" id="resend-otp-btn" class="text-[#7c69ef] hover:underline font-medium">
+          Resend code
+        </button>
+        <span id="otp-timer-text" class="ml-1 text-slate-500">in 09:27</span>
+      </div>
+    </div>
+
+  </main>
+
+  <div></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
