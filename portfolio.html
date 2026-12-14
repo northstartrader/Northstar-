@@ -1,121 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Portfolio — Northstar</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northstar — Portfolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <div class="app">
-    <aside id="sidebar"></aside>
-    <main>
-      <header id="topbar" class="topbar"></header>
-      <section id="summaryGrid" class="summary-grid"></section>
+<body class="bg-[#070911] text-slate-200 min-h-screen">
 
-      <div class="panel" style="margin-bottom:16px;">
-        <div class="panel-head">
-          <div class="panel-title">Account Allocation</div>
-          <span class="subtitle" id="cashRatioLabel">100% Cash</span>
-        </div>
-        <div class="alloc-wrap">
-          <div id="allocBar" class="alloc-bar"></div>
-          <div id="allocLegend" class="alloc-legend"></div>
-        </div>
-      </div>
+  <div class="flex min-h-screen">
 
-      <div class="panel">
-        <div class="panel-head">
-          <div class="panel-title">Open Positions</div>
-          <a href="markets.html" class="mini-btn">+ Explore Markets</a>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Asset</th>
-                <th>Quantity</th>
-                <th>Avg. Entry</th>
-                <th>Current Price</th>
-                <th>Market Value</th>
-                <th>Unrealized P&amp;L</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody id="portfolioBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </main>
-  </div>
-
-  <script src="app.js"></script>
-  <script>
-    if (!Northstar.initSession()) throw new Error("Redirecting");
-    Northstar.renderShell("portfolio", "Portfolio", "Track your holdings, cost basis, and asset allocation.");
-
-    function renderPortfolio() {
-      Northstar.renderSummaryCards();
-      const metrics = Northstar.getMetrics();
-      const entries = Object.entries(Northstar.state.account.positions).filter(([, p]) => p.qty > 0);
-
-      const segments = [{ label: "Cash", value: metrics.cash, color: "#3b4659" }];
-      entries.forEach(([symbol, pos]) => {
-        const asset = Northstar.state.assets.find(a => a.symbol === symbol);
-        if (asset) segments.push({ label: symbol, value: pos.qty * asset.price, color: asset.color });
-      });
-
-      const total = metrics.totalAccount || 1;
-      document.getElementById("cashRatioLabel").textContent =
-        `${((metrics.cash / total) * 100).toFixed(1)}% Cash · ${((metrics.invested / total) * 100).toFixed(1)}% Invested`;
-
-      document.getElementById("allocBar").innerHTML = segments
-        .filter(s => s.value > 0)
-        .map(s => `<div style="width:${(s.value / total) * 100}%;background:${s.color}"></div>`)
-        .join("");
-
-      document.getElementById("allocLegend").innerHTML = segments
-        .filter(s => s.value > 0)
-        .map(s => `<span class="legend-item"><span class="legend-dot" style="background:${s.color}"></span>${s.label} (${((s.value / total) * 100).toFixed(1)}%)</span>`)
-        .join("");
-
-      const tbody = document.getElementById("portfolioBody");
-      if (!entries.length) {
-        tbody.innerHTML = '<tr><td colspan="7" class="empty">No open positions yet. Deposit funds and buy an asset from Markets or Overview.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = entries.map(([symbol, pos]) => {
-        const asset = Northstar.state.assets.find(a => a.symbol === symbol);
-        const marketVal = pos.qty * asset.price;
-        const costBasis = pos.qty * pos.avgCost;
-        const pnl = marketVal - costBasis;
-        const pnlPct = costBasis > 0 ? (pnl / costBasis) * 100 : 0;
-        const cls = pnl >= 0 ? "positive" : "negative";
-
-        return `
-          <tr>
-            <td>
-              <div class="asset-name">
-                <span class="coin" style="background:${asset.color}">${asset.icon}</span>
-                <div class="asset-label">
-                  <div class="asset-symbol">${asset.symbol}</div>
-                  <div class="asset-full">${asset.name}</div>
-                </div>
-              </div>
-            </td>
-            <td>${pos.qty} ${asset.unit}</td>
-            <td>${asset.market === "Forex" ? pos.avgCost.toFixed(4) : Northstar.money(pos.avgCost)}</td>
-            <td>${Northstar.formatPrice(asset)}</td>
-            <td><strong>${Northstar.money(marketVal)}</strong></td>
-            <td class="${cls}">${pnl >= 0 ? "+" : ""}${Northstar.money(pnl)} (${pnl >= 0 ? "+" : ""}${pnlPct.toFixed(2)}%)</td>
-            <td><a href="dashboard.html?symbol=${encodeURIComponent(asset.symbol)}" class="mini-btn">Buy / Sell</a></td>
-          </tr>`;
-      }).join("");
-    }
-
-    Northstar.onUpdate(renderPortfolio);
-    renderPortfolio();
-  </script>
-</body>
-</html>
+    <!-- Left Sidebar (Desktop) -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-[#0b0e19] border-r border-[#171c2e] p-5 justify-between shrink-0">
+      <div>
+        <div class="flex items-center gap-2.5 mb-8
