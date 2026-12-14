@@ -9,6 +9,32 @@
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
+    .glow-btn {
+      background: linear-gradient(135deg, #5b46f6 0%, #7c69ef 100%);
+      box-shadow: 0 8px 24px rgba(91, 70, 246, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+    .glow-btn:hover {
+      box-shadow: 0 10px 28px rgba(124, 105, 239, 0.5);
+    }
+    .glow-btn:active {
+      transform: scale(0.99);
+    }
+    .floating-group {
+      position: relative;
+    }
+    .floating-label {
+      position: absolute;
+      top: -9px;
+      left: 12px;
+      padding: 0 6px;
+      background-color: #070911;
+      font-size: 11px;
+      font-weight: 500;
+      color: #94a3b8;
+      z-index: 10;
+      pointer-events: none;
+    }
     .otp-box {
       width: 52px;
       height: 54px;
@@ -102,7 +128,7 @@
       </form>
 
       <div class="mt-6 text-center space-y-4">
-        <button type="button" id="go-register-btn" class="text-[#7c69ef] hover:text-[#9888ff] underline font-medium text-base">
+        <button type="button" id="go-register-btn" class="text-[#7c69ef] hover:text-[#9888ff] underline font-medium text-base cursor-pointer">
           I don’t have an account yet
         </button>
         <div>
@@ -252,6 +278,8 @@
         you@example.com
       </p>
 
+      <p id="otp-fallback-hint" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg px-3 py-2 max-w-xs mx-auto mb-4"></p>
+
       <p class="text-xs text-slate-400 leading-relaxed max-w-xs mx-auto mb-6">
         It usually arrives instantly but can sometimes take a few minutes. Don’t forget to check your junk email if it doesn’t land in your inbox.
       </p>
@@ -259,31 +287,4 @@
       <form id="otp-verify-form" class="space-y-5">
         <div class="flex items-center justify-center gap-3">
           <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="0" required />
-          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="1" required />
-          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="2" required />
-          <input type="text" inputmode="numeric" maxlength="1" class="otp-box bg-[#080b14] border border-rose-500/80 focus:border-[#6c5ce7] focus:outline-none text-white" data-otp-idx="3" required />
-        </div>
-
-        <p id="otp-error" class="text-xs text-rose-400 font-medium hidden"></p>
-
-        <button type="submit" id="otp-submit-btn" class="glow-btn w-full py-3.5 rounded-lg font-semibold text-base text-white">
-          Submit
-        </button>
-      </form>
-
-      <div class="mt-5 text-xs text-slate-400">
-        <span>Didn’t receive code? </span>
-        <button type="button" id="resend-otp-btn" class="text-[#7c69ef] hover:underline font-medium">
-          Resend code
-        </button>
-        <span id="otp-timer-text" class="ml-1 text-slate-500">in 09:27</span>
-      </div>
-    </div>
-
-  </main>
-
-  <div></div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+          
